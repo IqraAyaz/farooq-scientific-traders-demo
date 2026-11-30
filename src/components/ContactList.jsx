@@ -1,0 +1,31 @@
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { siteConfig as c } from '../config/siteConfig.js';
+import { waNumber } from '../lib/quote.js';
+import { Icon, Todo } from './ui.jsx';
+
+const rows = [
+  { icon: MapPin, label: 'Location', value: c.location },
+  { icon: MapPin, label: 'Street address', value: c.address, todo: 'shop number and street' },
+  { icon: Phone, label: 'Phone', value: c.phone, href: (v) => `tel:${v.replace(/\s/g, '')}`, todo: 'phone number' },
+  { icon: MessageCircle, label: 'WhatsApp', value: c.whatsappNumber, href: (v) => `https://wa.me/${waNumber(v)}`, todo: 'WhatsApp number' },
+  { icon: Mail, label: 'Email', value: c.email, href: (v) => `mailto:${v}`, todo: 'email address' },
+  { icon: Clock, label: 'Opening hours', value: c.hours, todo: 'opening hours' },
+];
+
+export default function ContactList({ dark = false }) {
+  return (
+    <dl className="space-y-4">
+      {rows.map((r) => (
+        <div key={r.label} className="flex gap-3">
+          <Icon as={r.icon} className={`mt-0.5 shrink-0 ${dark ? 'text-mint' : 'text-accent-stronger'}`} />
+          <div>
+            <dt className={`text-xs ${dark ? 'text-mint' : 'text-muted'}`}>{r.label}</dt>
+            <dd className={`text-sm ${dark ? "text-white" : ""}`}>
+              {!r.value ? <Todo>{r.todo}</Todo> : r.href ? <a className="underline underline-offset-2" href={r.href(r.value)}>{r.value}</a> : r.value}
+            </dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  );
+}

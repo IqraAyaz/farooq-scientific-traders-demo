@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Design system ----------
+   Type:    DM Serif Display (headings) + DM Sans (body)
+   Radii:   6px controls, 10px panels, arches only in the hero
+   Motion:  ease-out-expo (0.22,1,0.36,1); 150ms feedback, 300ms hover, 0.9-1.3s reveals
+   Layout:  .wrap = 80rem max, 5/8/12 gutters; breakpoints are Tailwind defaults (640/768/1024/1280) */
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-canvas font-sans text-base text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-display font-normal tracking-tight text-brand; }
+  :focus-visible { outline: 3px solid #2A9D8F; outline-offset: 3px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: #CDEFEA; }
+  ::selection { background: #2A9D8F; color: #082F39; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-accent-stronger; }
+  .eyebrow::before { content: ''; display: inline-block; width: 1.75rem; height: 1px; background: currentColor; vertical-align: middle; margin-right: 0.75rem; }
+  .on-dark .eyebrow { @apply text-mint; }
+  .h-display { @apply font-display text-[clamp(2.5rem,5.2vw,4.6rem)] leading-[1.04]; }
+  .h-section { @apply font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08]; }
+  .lede { @apply text-lg text-muted; }
+  .on-dark .lede { @apply text-mint/90; }
+  /* graduated-scale strip: a decorative detail borrowed from laboratory glassware */
+  .ticks {
+    height: 14px;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(205,239,234,0.55) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, rgba(205,239,234,0.3) 0 1px, transparent 1px 12px);
+    background-size: 100% 100%, 100% 55%;
+    background-repeat: no-repeat;
+    background-position: 0 100%, 0 100%;
+  }
+  .ticks-dark {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(15,76,92,0.5) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(90deg, rgba(15,76,92,0.28) 0 1px, transparent 1px 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { AlertCircle, ArrowRight, FlaskConical, Glasses, Image as ImageIcon, Loader2, Microscope, Minus, Plus, Ruler, TestTube } from 'lucide-react';
+import { ProductArt } from './GlassArt.jsx';
+import { SplitText } from './motion.jsx';
+
+// One icon family (Lucide), one stroke weight.
+export const Icon = ({ as: C, size = 20, ...p }) => <C size={size} strokeWidth={1.75} aria-hidden="true" {...p} />;
+
+export const categoryIcons = { 'beakers-flasks': FlaskConical, measuring: Ruler, 'tubes-dishes': TestTube, equipment: Microscope, safety: Glasses };
+
+// Buttons. Primary = Accent Teal with deep-teal text (AA); light = outline for dark backgrounds.
+const variants = {
+  primary: 'bg-accent text-deep hover:bg-mint active:bg-mint/80',
+  secondary: 'border border-brand text-brand hover:bg-brand hover:text-white active:bg-deep',
+  ghost: 'text-brand hover:bg-mint active:bg-mint/70',
+  light: 'border border-mint/50 text-white hover:border-mint hover:bg-white/10 active:bg-white/15',
+  dark: 'bg-brand text-white hover:bg-deep active:bg-deep',
+};
+export const buttonClass = (v = 'secondary', extra = '') =>
+  `group inline-flex min-h-[48px] items-center justify-center gap-2 rounded px-6 text-sm font-semibold transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${variants[v]} ${extra}`;
+
+export function Button({ variant, className, ...p }) {
+  return <button type="button" className={buttonClass(variant, className)} {...p} />;
+}
+
+/** Arrow that nudges right when its parent .group is hovered. */
+export const Arrow = ({ size = 18 }) => <Icon as={ArrowRight} size={size} className="shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1" />;
+
+export function Field({ id, label, required, optional, error, hint, as: Tag = 'input', children, ...rest }) {
+  const described = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
+        {label}
+        {required && <span className="font-normal text-muted"> (required)</span>}
+        {optional && <span className="font-normal text-muted"> (optional)</span>}
+      </label>
+      <Tag id={id} aria-invalid={error ? true : undefined} aria-describedby={described} aria-required={required || undefined}
+        className={`block min-h-[48px] w-full rounded border bg-white px-3.5 py-2.5 text-base text-ink transition-colors hover:border-brand focus:border-accent-strong disabled:opacity-60 ${error ? 'border-danger' : 'border-edge'}`} {...rest}>
+        {children}
+      </Tag>
+      {hint && <p id={`${id}-hint`} className="mt-1 text-xs text-muted">{hint}</p>}
+      {error && <p id={`${id}-err`} className="mt-1 flex items-center gap-1 text-sm text-danger"><Icon as={AlertCircle} size={16} />{error}</p>}
+    </div>
+  );
+}
+
+export const Todo = ({ children }) => (
+  <span className="inline-flex items-center rounded-sm border border-dashed border-brand/50 bg-mint px-2 py-0.5 text-xs font-medium text-brand">TODO: {children}</span>
+);
+
+/** Kept for compatibility. Prefer <ProductImage />. */
+export function PlaceholderImage({ label, className = '' }) {
+  return (
+    <div role="img" aria-label={`Placeholder for product photo: ${label}`}
+      className={`grid aspect-[4/3] w-full place-items-center rounded border border-dashed border-edge bg-paper text-muted ${className}`}>
+      <div className="flex flex-col items-center gap-1 px-2 text-center"><Icon as={ImageIcon} size={24} /><span className="text-xs">Product photo placeholder</span></div>
+    </div>
+  );
+}
+
+/** A photograph when one is configured and loads; otherwise the fallback (an illustration). */
+export function Photo({ src, alt, className = '', eager = false, children }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return children || null;
+  return <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />;
+}
+
+/** Consistent product image treatment: mint studio surface, centred subject, slow zoom on hover. */
+export function ProductImage({ product, tone = 'light', className = '', ratio = 'aspect-[4/5]' }) {
+  const bg = tone === 'dark' ? 'bg-gradient-to-b from-brand to-deep' : 'bg-gradient-to-b from-mint/70 to-mint';
+  return (
+    <div className={`relative overflow-hidden ${ratio} ${bg} ${className}`}>
+      <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]">
+        <Photo src={product.image} alt={`${product.name}`}>
+          <ProductArt product={product} tone={tone} className="h-full w-full p-[5%]" />
+        </Photo>
+      </div>
+    </div>
+  );
+}
+
+export const Loading = ({ label }) => (
+  <p role="status" className="flex items-center gap-2 py-10 text-muted"><Icon as={Loader2} className="animate-spin" />{label}</p>
+);
+
+export const SkeletonCard = () => (
+  <div aria-hidden="true" className="animate-pulse">
+    <div className="aspect-[4/5] bg-mint/60" />
+    <div className="mt-4 h-3 w-1/3 bg-line" /><div className="mt-3 h-5 w-3/4 bg-line" /><div className="mt-3 h-3 w-full bg-line" />
+  </div>
+);
+
+/** Dark page opener used by inner pages. The header floats over it (see Layout). */
+export function PageHeader({ eyebrow, title, emphasis, lede, children, aside }) {
+  return (
+    <section className="on-dark relative overflow-hidden bg-gradient-to-br from-brand to-deep text-white">
+      <div className={`wrap pb-14 pt-[calc(72px+3.5rem)] md:pb-20 md:pt-[calc(72px+5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
+        <div className="max-w-3xl">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <SplitText as="h1" text={title} emphasis={emphasis} className="h-display mt-5 block text-white" />
+          {lede && <p className="lede mt-5 max-w-xl">{lede}</p>}
+          {children && <div className="mt-8">{children}</div>}
+        </div>
+        {aside}
+      </div>
+      <div className="ticks" aria-hidden="true" />
+    </section>
+  );
+}
+
+export function QtyStepper({ value, onChange, label }) {
+  const set = (n) => onChange(Math.max(1, Math.min(9999, Number.isFinite(n) ? n : 1)));
+  const side = 'grid h-12 w-12 place-items-center border border-edge bg-white text-brand transition-colors hover:bg-mint active:bg-mint/70 disabled:opacity-50';
+  return (
+    <div className="inline-flex" role="group" aria-label={label}>
+      <button type="button" aria-label="Decrease quantity" disabled={value <= 1} onClick={() => set(value - 1)} className={`${side} rounded-l`}><Icon as={Minus} size={18} /></button>
+      <input type="number" inputMode="numeric" min="1" max="9999" aria-label="Quantity" value={value} onChange={(e) => set(parseInt(e.target.value, 10))}
+        className="h-12 w-16 border-y border-edge bg-white text-center text-base text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+      <button type="button" aria-label="Increase quantity" onClick={() => set(value + 1)} className={`${side} rounded-r`}><Icon as={Plus} size={18} /></button>
+    </div>
+  );
+}
