@@ -1,14 +1,28 @@
 // Single source of truth for business details. null = not provided yet (rendered as a TODO badge).
+// Values confirmed by the client on 2026-12-03 are marked "confirmed". Never fill a null with a guess.
 export const siteConfig = {
   name: 'Farooq Scientific Traders',
-  tagline: 'Laboratory glassware and scientific supplies',
+  tagline: 'Glassware manufacturers, glass blowers and laboratory suppliers',
+  contactPerson: 'M. Farooq',                                          // confirmed
   location: 'New Anarkali, Lahore, Pakistan',
-  address: null,         // TODO: shop number, street, landmark
-  phone: null,           // TODO: e.g. '+92 300 0000000'
-  whatsappNumber: null,  // TODO: digits with country code, e.g. '923000000000'
-  email: null,           // TODO
-  hours: null,           // TODO
-  formspreeId: null,     // TODO: form ID from formspree.io (the part after /f/)
-  mapQuery: 'New Anarkali, Lahore, Pakistan', // TODO: replace with the exact shop for a precise pin
-  showDemoNotice: true,  // set false before launch
+  address: 'Afzal Center, Basement, Office B-5, Abkari Road, New Anarkali, Lahore, Pakistan', // confirmed
+  addressLines: ['Afzal Center, Basement, Office B-5', 'Abkari Road, New Anarkali', 'Lahore, Pakistan'],
+  phone: null,           // TODO: not supplied. Do not invent.
+  whatsappNumber: null,  // TODO: digits with country code, e.g. '923000000000'. Both WhatsApp quote buttons stay disabled until set.
+  email: 'farooqmughallhr@gmail.com',                                  // confirmed
+  hours: null,           // TODO: not supplied
+  mapQuery: 'Afzal Center, Abkari Road, New Anarkali, Lahore, Pakistan',
+  showDemoNotice: true,  // set false before launch, once the real product list is in
 };
+
+// Confirmed services (client, 2026-12-03). Glass blowing and glassware manufacturing are the differentiator.
+export const services = [
+  { id: 'glassware-manufacturing', title: 'Glassware manufacturing', text: 'Laboratory glassware made in-house to standard patterns and to your drawings or samples.', made: true },
+  { id: 'glass-blowing', title: 'Glass blowing manufacturing', text: 'Custom and specialised apparatus blown to requirement by our own glass blowers.', made: true },
+  { id: 'quick-fit', title: 'Quick Fit glassware', text: 'Interchangeable ground-joint glassware for distillation, reflux and synthesis set-ups.' },
+  { id: 'equipment', title: 'Laboratory equipment and scientific instruments', text: 'Balances, microscopes, hot plates, stirrers and everyday instruments.' },
+  { id: 'general-order', title: 'General order supplier', text: 'One supplier for a whole requisition list, from glassware to consumables.' },
+];
+
+// Confirmed sectors served.
+export const sectors = ['Educational laboratories', 'Pharmaceutical laboratories', 'Industrial laboratories', 'Textile laboratories'];

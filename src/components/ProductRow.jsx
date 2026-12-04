@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { getCategory } from '../services/products.js';
+import { getCategory, useCatalog } from '../services/products.js';
 import { Arrow, ProductImage, buttonClass } from './ui.jsx';
 import { AddToQuote, sizeText } from './ProductCard.jsx';
 
 /** Compact list view of a product (used by the list toggle on the Products page). */
 export default function ProductRow({ product }) {
+  useCatalog();
   const sizes = sizeText(product.sizes);
   return (
     <li className="group flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-6">

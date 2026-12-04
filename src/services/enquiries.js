@@ -1,0 +1,35 @@
+import { supabase } from '../lib/supabase.js';
+import { siteConfig } from '../config/siteConfig.js';
+import { quoteLine } from '../lib/quote.js';
+
+export const ENQUIRY_STATUSES = [
+  { id: 'new', label: 'New' },
+  { id: 'in_progress', label: 'In progress' },
+  { id: 'done', label: 'Done' },
+  { id: 'spam', label: 'Spam' },
+];
+
+const clean = (v) => (v || '').trim();
+
+/** Saves a contact-form enquiry. Throws on failure so the form can show an error. */
+export async function submitEnquiry({ name, organisation, email, phone, message, topic, items = [] }) {
+  const row = {
+    name: clean(name), organisation: clean(organisation) || null, email: clean(email), phone: clean(phone) || null,
+    topic: topic || null, message: clean(message),
+    quote_items: items.map(({ id, name: n, code, size, qty }) => ({ id, name: n, code: code || null, size: size || null, qty })),
+  };
+  // No .select(): anonymous visitors may insert but not read enquiries back.
+  const { error } = await supabase.from('enquiries').insert(row);
+  if (error) throw error;
+}
+
+/** Fallback while no backend is configured: open the visitor's email app with the enquiry written out. */
+export function enquiryMailto({ name, organisation, email, phone, message, items = [] }) {
+  const body = [
+    clean(message), '',
+    items.length ? `Quote Cart:\n${items.map((i, n) => `${n + 1}. ${quoteLine(i)}`).join('\n')}\n` : null,
+    `Name: ${clean(name)}`, clean(organisation) ? `Organisation: ${clean(organisation)}` : null,
+    `Email: ${clean(email)}`, clean(phone) ? `Phone: ${clean(phone)}` : null,
+  ].filter((l) => l !== null).join('\n');
+  return `mailto:${siteConfig.email}?subject=${encodeURIComponent(`Website enquiry from ${clean(name)}`)}&body=${encodeURIComponent(body)}`;
+}

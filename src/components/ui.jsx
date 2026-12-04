@@ -86,7 +86,7 @@ export const Loading = ({ label }) => (
 
 export const SkeletonCard = () => (
   <div aria-hidden="true" className="animate-pulse">
-    <div className="aspect-[4/5] bg-mint/60" />
+    <div className="aspect-[4/3] rounded-t-lg bg-mint/60" />
     <div className="mt-4 h-3 w-1/3 bg-line" /><div className="mt-3 h-5 w-3/4 bg-line" /><div className="mt-3 h-3 w-full bg-line" />
   </div>
 );

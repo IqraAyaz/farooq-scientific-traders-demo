@@ -1,0 +1,43 @@
+# Backend setup (Supabase)
+
+The website reads its products, categories and homepage text from Supabase, saves contact-form
+enquiries there, and the admin panel at `/admin` edits all of it. Until this is set up the site
+runs on the built-in sample data, and the contact form opens the visitor's email app instead.
+
+## 1. Create the project (free plan is enough)
+1. Sign up at https://supabase.com and create a new project. Pick the region closest to Pakistan
+   (for example Mumbai, `ap-south-1`). Save the database password somewhere safe.
+
+## 2. Create the tables
+1. Supabase Dashboard > **SQL Editor** > New query.
+2. Paste all of `supabase/schema.sql`, run it.
+3. New query, paste `supabase/seed.sql`, run it. This loads the 5 starting categories and the
+   12 sample products (marked as samples; replace or delete them in the admin panel).
+
+## 3. Create the owner's admin login
+1. Dashboard > **Authentication** > Users > **Add user** > Create new user.
+   Use the owner's email and a strong password. Tick "Auto confirm user".
+2. Copy that user's **UID**, then in the SQL Editor run:
+   ```sql
+   insert into public.admins (user_id) values ('PASTE-THE-UID-HERE');
+   ```
+   Repeat for any other staff account. Only accounts listed in `admins` can use the panel.
+3. Dashboard > Authentication > Sign In / Providers: turn **off** "Allow new users to sign up",
+   so nobody else can create an account.
+
+## 4. Connect the website
+1. Dashboard > **Project Settings** > **API**: copy the Project URL and the `anon` `public` key.
+2. Vercel > the project > Settings > **Environment Variables**: add
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with those values, then **Redeploy**.
+3. For local development, copy `.env.example` to `.env.local` and fill in the same values.
+
+The anon key is meant to be public. The rules in `schema.sql` (row level security) allow visitors
+only to read published products and to submit enquiries; everything else requires an admin login.
+
+## 5. Check it works
+- Open `/admin`, sign in, and add a test product. It appears on `/products` straight away.
+- Send a message from `/contact`. It appears under **Enquiries** in the admin panel.
+
+## Updating the starting data
+`supabase/seed.sql` is generated from `src/data/products.js` by `node scripts/make-seed.mjs`.
+Once the owner manages products in the admin panel, the database is the source of truth.

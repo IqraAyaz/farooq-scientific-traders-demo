@@ -212,7 +212,9 @@ export function CategoryArt({ id, tone = 'dark', className = '' }) {
     case 'measuring': body = (<><At x={-48} y={22} s={1.35}><Cylinder t={t} /></At><At x={36} y={4} s={1.45}><Burette t={t} /></At><At x={118} y={60} s={1.25}><Volumetric t={t} /></At><At x={215} y={14} s={1.4}><Pipette t={t} /></At></>); break;
     case 'tubes-dishes': body = (<><At x={-5} y={14} s={1.5}><Tubes t={t} /></At><At x={190} y={70} s={1.2}><Petri t={t} /></At></>); break;
     case 'equipment': body = (<><At x={-20} y={4} s={1.5}><Microscope t={t} /></At><At x={160} y={44} s={1.3}><Balance t={t} /></At></>); break;
-    default: body = (<At x={-10} y={-62} s={2}><Goggles t={t} /></At>);
+    case 'safety': body = (<At x={-10} y={-62} s={2}><Goggles t={t} /></At>); break;
+    // Categories added in the admin panel: neutral glassware until a photo is uploaded.
+    default: body = (<><At x={40} y={8} s={1.45}><Volumetric t={t} /></At><At x={180} y={52} s={1.2}><Beaker t={t} /></At></>);
   }
   return (
     <svg viewBox="0 0 400 300" className={className} role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">{body}</svg>

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { photos } from '../data/imagery.js';
-import { Arrow, Photo, buttonClass } from './ui.jsx';
+import { useContent } from '../services/content.js';
+import { Check } from 'lucide-react';
+import { Arrow, Icon, Photo, buttonClass } from './ui.jsx';
 import { MaskReveal, Reveal, SplitText, ease } from './motion.jsx';
 
 /** Pen-drawn technical sketch: the lines draw themselves once as the sheet comes into view. */
@@ -39,15 +41,21 @@ function Sketch() {
 }
 
 export default function GlassBlowing() {
+  const c = useContent('home');
   return (
     <section className="on-dark relative overflow-hidden bg-deep text-white" aria-labelledby="gb-title">
       <div className="wrap grid items-center gap-14 py-24 md:py-32 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <p className="eyebrow">Custom glass blowing</p>
-          <SplitText as="h2" inView text="Crafted with Precision. Designed for Science." emphasis="Designed for Science." className="h-display mt-5 block text-white" />
-          <span id="gb-title" className="sr-only">Custom glass blowing</span>
+          <p className="eyebrow">In-house manufacturing</p>
+          <SplitText as="h2" inView key={c.gbTitle} text={c.gbTitle} emphasis={c.gbEmphasis} className="h-display mt-5 block text-white" />
+          <span id="gb-title" className="sr-only">Glassware manufacturing and glass blowing</span>
           <Reveal delay={0.1}>
-            <p className="lede mt-6 max-w-lg">Discover custom scientific glassware solutions for specialized laboratory requirements. Tell us what your work needs and we will discuss it with you.</p>
+            <p className="lede mt-6 max-w-lg">{c.gbLede}</p>
+            <ul className="mt-7 grid max-w-lg gap-3 text-white">
+              {['Glassware manufacturing to standard patterns', 'Glass blowing for custom and specialised apparatus', 'Quick Fit ground-joint glassware'].map((t) => (
+                <li key={t} className="flex items-start gap-3"><Icon as={Check} size={20} className="mt-0.5 shrink-0 text-accent" />{t}</li>
+              ))}
+            </ul>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link to="/contact?topic=glass-blowing" className={buttonClass('primary')}>Discuss a custom requirement<Arrow /></Link>
               <Link to="/products" className={buttonClass('light')}>See standard glassware</Link>
@@ -56,7 +64,7 @@ export default function GlassBlowing() {
         </div>
         <MaskReveal from="left" duration={1.4} className="relative">
           <div className="relative aspect-[4/3] overflow-hidden border border-mint/25 bg-gradient-to-br from-brand to-deep p-4 sm:p-6">
-            <Photo src={photos.glassblowing} alt={photos.alt.glassblowing}><Sketch /></Photo>
+            <Photo src={c.gbImage} alt={photos.alt.glassblowing}><Sketch /></Photo>
           </div>
         </MaskReveal>
       </div>

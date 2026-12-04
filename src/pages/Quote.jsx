@@ -2,37 +2,29 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MessageCircle, Trash2 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
-import { buildQuoteMessage, isPhone, waNumber, whatsappUrl } from '../lib/quote.js';
+import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import { Arrow, Button, Field, Icon, PageHeader, ProductImage, QtyStepper, Todo, buttonClass } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
 
 export default function Quote() {
-  usePageMeta(`Quote list | ${siteConfig.name}`, 'Review the items you want priced and send your quote request on WhatsApp.');
+  usePageMeta(`Quote Cart | ${siteConfig.name}`, 'Review the products you want priced and request a quotation on WhatsApp.');
   const { items, update, remove, clear } = useQuote();
-  const [form, setForm] = useState({ name: '', organisation: '', phone: '', note: '' });
-  const [errors, setErrors] = useState({});
+  const [form, setForm] = useState({ name: '', organisation: '', note: '' });
   const [sent, setSent] = useState(false);
-  const waReady = Boolean(waNumber(siteConfig.whatsappNumber));
+  const waReady = whatsappReady();
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const totalUnits = items.reduce((n, i) => n + i.qty, 0);
+  const message = buildQuoteMessage({ items, ...form });
 
   const send = (e) => {
     e.preventDefault();
-    const errs = {};
-    if (!form.name.trim()) errs.name = 'Enter your name.';
-    if (!isPhone(form.phone)) errs.phone = 'Enter a phone number we can reach you on.';
-    setErrors(errs);
-    const first = Object.keys(errs)[0];
-    if (first) { document.getElementById(first === 'name' ? 'q-name' : 'q-phone')?.focus(); return; }
-    window.open(whatsappUrl(siteConfig.whatsappNumber, buildQuoteMessage({ items, ...form })), '_blank', 'noopener,noreferrer');
-    setSent(true);
+    if (openQuoteOnWhatsApp(message)) setSent(true);
   };
 
   if (items.length === 0) {
     return (
-      <PageHeader eyebrow="Quote list" title="Your quote list is empty" emphasis="empty" lede="Add the products you want priced, then send the list in one message."
+      <PageHeader eyebrow="Quote Cart" title="Your Quote Cart is empty" emphasis="empty" lede="Add the products you need with sizes and quantities, then request a quotation on WhatsApp in one message."
         aside={<div className="hidden h-56 lg:block"><ProductArt product={{ id: 'test-tubes' }} tone="dark" className="h-full w-full" /></div>}>
         <div className="flex flex-wrap gap-3">
           <Link to="/products" className={buttonClass('primary')}>Browse products<Arrow /></Link>
@@ -44,19 +36,21 @@ export default function Quote() {
 
   return (
     <>
-      <PageHeader eyebrow="Quote list" title="Review your quote list" emphasis="quote list" lede={`${items.length} ${items.length === 1 ? 'product' : 'products'}, ${totalUnits} ${totalUnits === 1 ? 'unit' : 'units'} in total. Check sizes and quantities, then send.`} />
+      <PageHeader eyebrow="Quote Cart" title="Review your Quote Cart" emphasis="Quote Cart"
+        lede={`${items.length} ${items.length === 1 ? 'product' : 'products'}. Check sizes and quantities, then request prices and availability on WhatsApp.`} />
       <div className="wrap grid gap-12 py-12 md:py-16 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-        <ul className="divide-y divide-line border-y border-line" aria-label="Items in your quote list">
+        <ul className="divide-y divide-line border-y border-line" aria-label="Products in your Quote Cart">
           {items.map((i) => (
             <li key={i.id} className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-6">
               <Link to={`/products/${i.id}`} tabIndex={-1} aria-hidden="true" className="block w-24 shrink-0"><ProductImage product={{ id: i.id, name: i.name }} ratio="aspect-square" /></Link>
               <div className="min-w-0 flex-1">
                 <Link to={`/products/${i.id}`} className="font-display text-xl text-brand underline-offset-4 hover:underline">{i.name}</Link>
+                {i.code && <p className="mt-0.5 text-sm text-muted">Code {i.code}</p>}
                 {i.sizes.length > 0 && (
                   <div className="mt-2">
                     <label htmlFor={`size-${i.id}`} className="sr-only">Size for {i.name}</label>
                     <select id={`size-${i.id}`} value={i.size} onChange={(e) => update(i.id, { size: e.target.value })} className="min-h-[44px] w-full max-w-[14rem] rounded border border-edge bg-white px-3 text-sm transition-colors hover:border-brand">
-                      <option value="">Size not selected</option>
+                      <option value="">Size to be confirmed</option>
                       {i.sizes.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
@@ -70,28 +64,34 @@ export default function Quote() {
           ))}
           <li className="flex flex-wrap items-center justify-between gap-3 py-4">
             <Link to="/products" className="group inline-flex min-h-[44px] items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">Add more products<Arrow size={16} /></Link>
-            <Button variant="ghost" onClick={clear}>Clear list</Button>
+            <Button variant="ghost" onClick={clear}>Clear Quote Cart</Button>
           </li>
         </ul>
 
         {sent ? (
           <div role="status" className="space-y-4 self-start bg-mint p-7 lg:sticky lg:top-28">
-            <p className="flex items-center gap-2 font-display text-2xl text-brand"><Icon as={CheckCircle2} />Request ready</p>
-            <p>WhatsApp should have opened with your list. If nothing opened, allow pop-ups for this site and try again.</p>
+            <p className="flex items-center gap-2 font-display text-2xl text-brand"><Icon as={CheckCircle2} />Request ready to send</p>
+            <p>WhatsApp has opened with your request. Review it and press send. If nothing opened, allow pop-ups for this site and try again.</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="dark" onClick={() => setSent(false)}>Send again</Button>
-              <Button onClick={() => { clear(); setSent(false); }}>Clear list</Button>
+              <Button variant="dark" onClick={() => setSent(false)}>Open WhatsApp again</Button>
+              <Button onClick={() => { clear(); setSent(false); }}>Clear Quote Cart</Button>
             </div>
           </div>
         ) : (
-          <form onSubmit={send} noValidate className="space-y-5 self-start bg-mint p-7 lg:sticky lg:top-28">
-            <h2 className="text-2xl">Send your request</h2>
-            <Field id="q-name" label="Your name" required autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />
+          <form onSubmit={send} className="space-y-5 self-start bg-mint p-7 lg:sticky lg:top-28">
+            <div>
+              <h2 className="text-2xl">Request a quotation</h2>
+              <p className="mt-2 text-sm text-ink/80">WhatsApp opens with your products and quantities already written, asking for prices and availability. You only need to review and send.</p>
+            </div>
+            <Field id="q-name" label="Your name" optional autoComplete="name" value={form.name} onChange={set('name')} />
             <Field id="q-org" label="Organisation" optional autoComplete="organization" value={form.organisation} onChange={set('organisation')} />
-            <Field id="q-phone" type="tel" label="Phone number" required autoComplete="tel" value={form.phone} onChange={set('phone')} error={errors.phone} />
-            <Field as="textarea" rows={3} id="q-note" label="Note" optional value={form.note} onChange={set('note')} />
-            <button type="submit" disabled={!waReady} className={buttonClass('dark', 'w-full')}><Icon as={MessageCircle} />Send on WhatsApp</button>
+            <Field as="textarea" rows={2} id="q-note" label="Note" optional value={form.note} onChange={set('note')} />
+            <button type="submit" disabled={!waReady} className={buttonClass('dark', 'w-full')}><Icon as={MessageCircle} />Request Quotation via WhatsApp</button>
             {!waReady && <p className="text-sm"><Todo>WhatsApp number in siteConfig.js</Todo> Use the contact form until it is set.</p>}
+            <details className="text-sm">
+              <summary className="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-brand underline underline-offset-4">Preview the message</summary>
+              <pre className="mt-2 whitespace-pre-wrap rounded border border-brand/15 bg-white p-4 font-sans text-sm text-ink">{message}</pre>
+            </details>
             <Link to="/contact" className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand underline underline-offset-4">Send by contact form instead</Link>
           </form>
         )}

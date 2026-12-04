@@ -2,6 +2,8 @@
 // SAMPLE DATA. NOT THE REAL INVENTORY.
 // Replace this file (or swap services/products.js for API calls).
 // "TODO:" spec values are shown as TODO badges until confirmed.
+// Optional per product: code: 'ABC-123' (shown in the Quote Cart and WhatsApp message only when set).
+// No prices: pricing is given by the owner on WhatsApp (see PRODUCT.md).
 // ============================================================
 export const categories = [
   { id: 'beakers-flasks', label: 'Beakers and flasks', blurb: 'For mixing, heating, titration and storage.' },

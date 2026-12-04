@@ -41,7 +41,7 @@ export function MaskReveal({ children, className = '', from = 'bottom', delay = 
   const trigger = eager ? { animate: { clipPath: 'inset(0% 0% 0% 0%)' } } : { whileInView: { clipPath: 'inset(0% 0% 0% 0%)' }, viewport };
   const settleTrigger = eager ? { animate: { scale: 1 } } : { whileInView: { scale: 1 }, viewport };
   return (
-    <motion.div className={className} initial={{ clipPath: hidden }} {...trigger} transition={{ duration, delay, ease }}>
+    <motion.div className={`overflow-hidden ${className}`} initial={{ clipPath: hidden }} {...trigger} transition={{ duration, delay, ease }}>
       <motion.div className="h-full w-full" initial={{ scale: settle ? 1.12 : 1 }} {...settleTrigger} transition={{ duration: duration * 1.5, delay, ease }}>
         {children}
       </motion.div>

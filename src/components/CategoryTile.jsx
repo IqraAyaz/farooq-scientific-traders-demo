@@ -13,7 +13,7 @@ const tones = {
 /** Editorial category tile. Size and tone are set by the grid; art zooms slowly on hover. */
 export default function CategoryTile({ category, index, tone = 'deep', className = '', wide = false }) {
   const t = tones[tone];
-  const photo = photos.category[category.id];
+  const photo = category.image || photos.category[category.id];
   return (
     <Link to={`/products?category=${category.id}`} aria-label={`${category.label}: explore category`}
       className={`group relative isolate flex flex-col justify-between overflow-hidden ${t.bg} ${className}`}>

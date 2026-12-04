@@ -4,9 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ClipboardList, Menu, X } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
 import { useQuote } from '../context/QuoteContext.jsx';
-import { listCategories } from '../services/products.js';
+import { listCategories, useCatalog } from '../services/products.js';
+import { useContent } from '../services/content.js';
 import { quoteTarget } from '../lib/quote.js';
 import ContactList from './ContactList.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import { Arrow, Icon, buttonClass } from './ui.jsx';
 import { ease } from './motion.jsx';
 
@@ -55,6 +57,8 @@ function DesktopLink({ to, label }) {
 export default function Layout() {
   const { pathname } = useLocation();
   const { count, notice } = useQuote();
+  useCatalog();
+  const { notice: siteNotice } = useContent('home');
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const mainRef = useRef(null);
@@ -81,14 +85,12 @@ export default function Layout() {
 
   const solid = scrolled || open;
   const target = quoteTarget(count);
-  const mobileLinks = [{ to: '/', label: 'Home', end: true }, ...nav, { to: '/quote', label: 'Quote list' }];
+  const mobileLinks = [{ to: '/', label: 'Home', end: true }, ...nav, { to: '/quote', label: 'Quote Cart' }];
 
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 text-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      {siteConfig.showDemoNotice && (
-        <p className="bg-mint px-4 py-2 text-center text-xs text-brand">Demo: the product list is sample data, not real inventory. Contact details are still to be added.</p>
-      )}
+      {siteNotice && <p className="bg-mint px-4 py-2 text-center text-xs text-brand">{siteNotice}</p>}
       <header className={`on-dark sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-deep shadow-[0_1px_0_rgba(205,239,234,0.14)]' : 'bg-transparent'}`}>
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
           <Wordmark />
@@ -96,7 +98,7 @@ export default function Layout() {
             {nav.map((n) => <DesktopLink key={n.to} {...n} />)}
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/quote" aria-label={`Quote list, ${count} ${count === 1 ? 'item' : 'items'}`}
+            <Link to="/quote" aria-label={`Quote Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
               className="relative grid h-11 w-11 place-items-center rounded text-white transition-colors duration-300 hover:bg-white/10">
               <Icon as={ClipboardList} />
               {count > 0 && (
@@ -130,7 +132,7 @@ export default function Layout() {
       </header>
 
       <motion.main key={pathname} ref={mainRef} id="main" tabIndex={-1} className="-mt-[72px] flex-1 outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.22 }}>
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
       </motion.main>
       <p role="status" className="sr-only">{notice}</p>
 
@@ -153,7 +155,7 @@ export default function Layout() {
           <nav aria-label="Company">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-mint">Company</p>
             <ul>
-              {[{ to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote list' }, { to: '/contact?topic=glass-blowing', label: 'Custom glass blowing' }].map((n) => (
+              {[{ to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote Cart' }, { to: '/contact?topic=glass-blowing', label: 'Custom glass blowing' }].map((n) => (
                 <li key={n.to}><Link to={n.to} className="inline-flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">{n.label}</Link></li>
               ))}
             </ul>
