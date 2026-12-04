@@ -5,12 +5,15 @@ import { siteConfig } from '../config/siteConfig.js';
 import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useQuote } from '../context/QuoteContext.jsx';
+import { useCatalog } from '../services/products.js';
 import { Arrow, Button, Field, Icon, PageHeader, ProductImage, QtyStepper, buttonClass } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
 
 export default function Quote() {
   usePageMeta(`Quote Cart | ${siteConfig.name}`, 'Review the products you want priced and request a quotation on WhatsApp.');
   const { items, update, remove, clear } = useQuote();
+  const { products } = useCatalog();
+  const getProduct = (id) => products.find((p) => p.id === id);
   const [form, setForm] = useState({ name: '', organisation: '', note: '' });
   const [sent, setSent] = useState(false);
   const waReady = whatsappReady();
@@ -42,7 +45,7 @@ export default function Quote() {
         <ul className="divide-y divide-line border-y border-line" aria-label="Products in your Quote Cart">
           {items.map((i) => (
             <li key={i.id} className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-6">
-              <Link to={`/products/${i.id}`} tabIndex={-1} aria-hidden="true" className="block w-24 shrink-0"><ProductImage product={{ id: i.id, name: i.name }} ratio="aspect-square" /></Link>
+              <Link to={`/products/${i.id}`} tabIndex={-1} aria-hidden="true" className="block w-24 shrink-0"><ProductImage product={{ id: i.id, name: i.name, image: getProduct(i.id)?.image }} ratio="aspect-square" /></Link>
               <div className="min-w-0 flex-1">
                 <Link to={`/products/${i.id}`} className="font-display text-xl text-brand underline-offset-4 hover:underline">{i.name}</Link>
                 {i.code && <p className="mt-0.5 text-sm text-muted">Code {i.code}</p>}

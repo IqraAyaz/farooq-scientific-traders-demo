@@ -9,6 +9,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import ContactList from '../components/ContactList.jsx';
 import { Button, Field, Icon, PageHeader, buttonClass } from '../components/ui.jsx';
+import { photos } from '../data/imagery.js';
 
 const topics = {
   quote: 'I would like a quotation for: ',
@@ -71,7 +72,7 @@ export default function Contact() {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(siteConfig.mapQuery)}&output=embed`;
   return (
     <>
-      <PageHeader title="Ask about a product, quantity or price" lede="Include the item name and size if you know them. For custom glass blowing, describe what your work needs." />
+      <PageHeader image={photos.productsBanner} title="Ask about a product, quantity or price" lede="Include the item name and size if you know them. For custom glass blowing, describe what your work needs." />
       <div className="wrap grid gap-14 py-14 md:py-20 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
         <div>
           {status === 'success' || status === 'mailto' ? (

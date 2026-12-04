@@ -28,13 +28,14 @@ export default function About() {
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.mapQuery)}`;
   return (
     <>
-      <PageHeader title="Laboratory supplies from New Anarkali, Lahore"
+      <PageHeader image={photos.productsBanner} title="Laboratory supplies from New Anarkali, Lahore"
         lede={`${siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies Quick Fit glassware, laboratory equipment and scientific instruments.`}
-        aside={(
+        // The banner photo is the visual; the framed photo only shows once an About photo is set in the admin panel.
+        aside={aboutImage ? (
           <Enter delay={0.1} className="aspect-[3/2] overflow-hidden border border-mint/25 bg-deep">
             <Photo eager src={aboutImage} alt={photos.alt.about}><CategoryArt id="laboratory-glassware" tone="dark" className="h-full w-full p-4" /></Photo>
           </Enter>
-        )} />
+        ) : undefined} />
 
       <section className="bg-canvas py-20 md:py-28" aria-labelledby="services-title">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
