@@ -12,10 +12,13 @@ const rows = [
   { icon: Clock, label: 'Opening hours', value: c.hours, todo: 'opening hours' },
 ];
 
-export default function ContactList({ dark = false }) {
+/** `exclude` drops rows by label, for places that already show them (e.g. next to an AddressLabel). */
+export default function ContactList({ dark = false, exclude = [] }) {
+  const shown = rows.filter((r) => r.value && !exclude.includes(r.label));
+  if (!shown.length) return null;
   return (
     <dl className="space-y-4">
-      {rows.filter((r) => r.value).map((r) => (
+      {shown.map((r) => (
         <div key={r.label} className="flex gap-3">
           <Icon as={r.icon} className={`mt-0.5 shrink-0 ${dark ? 'text-mint' : 'text-accent-stronger'}`} />
           <div>

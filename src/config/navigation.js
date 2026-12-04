@@ -20,5 +20,6 @@ export const navLinks = (products) => [
   { to: categoryHref('quick-fit', products), label: 'Quick Fit' },
   { to: categoryHref('equipment', products), label: 'Equipment' },
   { to: categoryHref('custom-glassware', products), label: 'Custom Glass Blowing' },
+  { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact' },
 ];

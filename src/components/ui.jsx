@@ -3,6 +3,13 @@ import { AlertCircle, ArrowRight, Flame, FlaskConical, FlaskRound, Image as Imag
 import { ProductArt } from './GlassArt.jsx';
 import { Enter } from './motion.jsx';
 
+// Shared type scale and rhythm, taken from the homepage: every page uses these so sizes stay in step.
+export const HERO_H1 = 'font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.04] text-white';
+export const HERO_LEDE = 'text-lg text-mint/90 sm:text-xl';
+export const SECTION_H2 = 'font-display text-[1.75rem] leading-tight text-brand md:text-[2.25rem]';
+export const SECTION_PAD = 'py-12 md:py-16';
+export const CARD_TITLE = 'font-display text-[1.02rem] leading-snug sm:text-xl';
+
 // One icon family (Lucide), one stroke weight.
 export const Icon = ({ as: C, size = 20, ...p }) => <C size={size} strokeWidth={1.75} aria-hidden="true" {...p} />;
 

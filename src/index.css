@@ -60,6 +60,12 @@
       repeating-linear-gradient(0deg, currentColor 0 1px, transparent 1px 10px) 0 100% / 7px 100% no-repeat;
     transition: opacity 300ms ease;
   }
+  /* Measuring-cylinder graduations up a vertical edge: a major mark every --major, three minor marks between. */
+  .cyl-scale {
+    background:
+      repeating-linear-gradient(0deg, currentColor 0 1.5px, transparent 1.5px var(--major, 20%)) 0 100% / 100% 100% no-repeat,
+      repeating-linear-gradient(0deg, currentColor 0 1px, transparent 1px calc(var(--major, 20%) / 4)) 0 100% / 55% 100% no-repeat;
+  }
   .cat-gauge-fill { height: 14%; transition: height 700ms cubic-bezier(0.22, 1, 0.36, 1); }
   .cat-tile:hover .cat-gauge, .cat-tile:focus-visible .cat-gauge { opacity: 0.9; }
   .cat-tile:hover .cat-gauge-fill, .cat-tile:focus-visible .cat-gauge-fill { height: 100%; }

@@ -14,16 +14,17 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { quoteTarget, whatsappReady } from '../lib/quote.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
-import { Arrow, Icon, Photo, SkeletonCard, buttonClass } from '../components/ui.jsx';
+import { Arrow, Icon, Photo, SECTION_H2, SECTION_PAD, SkeletonCard, buttonClass } from '../components/ui.jsx';
 import { Enter } from '../components/motion.jsx';
 import { CategoryArt } from '../components/GlassArt.jsx';
 import { SearchBox } from '../components/Layout.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import EnquiryBand from '../components/EnquiryBand.jsx';
 
-// One heading size for every homepage section, so the page reads as one system.
-const H2 = 'font-display text-[1.75rem] leading-tight text-brand md:text-[2.25rem]';
-const SECTION = 'py-12 md:py-16';
+// One heading size and section rhythm for every page (shared from ui.jsx), so the site reads as one system.
+const H2 = SECTION_H2;
+const SECTION = SECTION_PAD;
 
 /** Text with [bracketed placeholders] highlighted, so unconfirmed facts are easy to find and replace. */
 function Ph({ text }) {
@@ -300,18 +301,13 @@ function Faq() {
 
 /* ---------------- 9. Enquiry band ---------------- */
 
-function EnquiryBand() {
+function Enquiry() {
   const { count } = useQuote();
   return (
-    <section aria-label="Enquiry" className="bg-mint">
-      <div className="wrap flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-2xl leading-tight text-brand">Can’t find the item you need?</p>
-        <div className="grid grid-cols-2 gap-3 sm:flex">
-          <Link to="/contact" className={buttonClass('dark', '!px-4 sm:!px-6')}>Send an enquiry</Link>
-          <Link to={quoteTarget(count)} className={buttonClass('secondary', '!px-4 sm:!px-6')}>Request a quote</Link>
-        </div>
-      </div>
-    </section>
+    <EnquiryBand label="Enquiry" title="Can’t find the item you need?">
+      <Link to="/contact" className={buttonClass('dark', '!px-4 sm:!px-6')}>Send an enquiry</Link>
+      <Link to={quoteTarget(count)} className={buttonClass('secondary', '!px-4 sm:!px-6')}>Request a quote</Link>
+    </EnquiryBand>
   );
 }
 
@@ -353,7 +349,7 @@ export default function Home() {
       <GlassBlowing />
       <HowItWorks />
       <Faq />
-      <EnquiryBand />
+      <Enquiry />
     </>
   );
 }
