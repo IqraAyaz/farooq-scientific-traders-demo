@@ -73,8 +73,8 @@ export default function Contact() {
   return (
     <>
       <PageHeader image={photos.productsBanner} title="Ask about a product, quantity or price" lede="Include the item name and size if you know them. For custom glass blowing, describe what your work needs." />
-      <div className="wrap grid gap-14 py-14 md:py-20 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
-        <div>
+      <div className="wrap grid grid-cols-1 gap-14 py-14 md:py-20 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+        <div className="min-w-0">
           {status === 'success' || status === 'mailto' ? (
             <div role="status" className="max-w-xl space-y-4 rounded-lg bg-mint p-8">
               <p className="flex items-center gap-2 font-display text-2xl text-brand"><Icon as={CheckCircle2} />{status === 'success' ? 'Enquiry sent' : 'Email ready to send'}</p>
@@ -85,7 +85,7 @@ export default function Contact() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate aria-busy={busy} className="max-w-xl space-y-5">
-              <h2 className="text-3xl">Send an enquiry</h2>
+              <h2 className="text-2xl sm:text-3xl">Send an enquiry</h2>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="c-name" label="Your name" required autoComplete="name" maxLength={120} value={values.name} onChange={set('name')} error={errors.name} disabled={busy} />
                 <Field id="c-organisation" label="Organisation" optional autoComplete="organization" maxLength={160} value={values.organisation} onChange={set('organisation')} disabled={busy} />
@@ -112,7 +112,7 @@ export default function Contact() {
           )}
         </div>
 
-        <aside className="on-dark self-start bg-deep p-7 text-white sm:p-9" aria-label="Contact details and map">
+        <aside className="on-dark min-w-0 self-start bg-deep p-7 text-white sm:p-9" aria-label="Contact details and map">
           <h2 className="text-2xl text-white">Visit and contact</h2>
           <div className="mt-6"><ContactList dark /></div>
           <iframe title="Map showing Abkari Road, New Anarkali, Lahore" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={mapSrc} className="mt-8 h-72 w-full border border-mint/25" />

@@ -21,7 +21,7 @@ export default function ContactList({ dark = false }) {
           <div>
             <dt className={`text-xs ${dark ? 'text-mint' : 'text-muted'}`}>{r.label}</dt>
             <dd className={`break-words text-sm ${dark ? "text-white" : ""}`}>
-              {r.href ? <a className="underline underline-offset-2" href={r.href(r.value)}>{r.value}</a> : r.value}
+              {r.href ? <a className="inline-flex min-h-[44px] items-center underline underline-offset-2" href={r.href(r.value)}>{r.value}</a> : r.value}
             </dd>
           </div>
         </div>

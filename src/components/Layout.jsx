@@ -68,7 +68,7 @@ function CartLink({ count }) {
       aria-label={count ? `Quote Cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Quote Cart'}>
       <Icon as={ClipboardList} size={22} />
       <span className="hidden text-sm font-semibold lg:inline">Quote Cart</span>
-      {count > 0 && <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold tabular-nums text-deep lg:static lg:h-6 lg:min-w-6">{count}</span>}
+      {count > 0 && <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-semibold leading-none tabular-nums text-deep lg:static lg:h-6 lg:min-w-6">{count}</span>}
     </Link>
   );
 }
@@ -170,7 +170,7 @@ export default function Layout() {
             <li className="flex items-center gap-1.5"><Icon as={MapPin} size={14} />New Anarkali, Lahore</li>
             {siteConfig.phone && <li><a href={`tel:${siteConfig.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 hover:text-white"><Icon as={Phone} size={14} />{siteConfig.phone}</a></li>}
             {wa && <li><a href={`https://wa.me/${waNumber(siteConfig.whatsappNumber)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white"><Icon as={MessageCircle} size={14} />WhatsApp</a></li>}
-            <li><a href={`mailto:${siteConfig.email}`} className="flex items-center gap-1.5 hover:text-white"><Icon as={Mail} size={14} />{siteConfig.email}</a></li>
+            <li><a href={`mailto:${siteConfig.email}`} className="flex min-h-[44px] items-center gap-1.5 hover:text-white"><Icon as={Mail} size={14} />{siteConfig.email}</a></li>
           </ul>
           <ul className="flex items-center gap-5">
             <li><Link to="/about" className="hover:text-white">About us</Link></li>

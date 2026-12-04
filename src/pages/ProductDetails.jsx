@@ -52,9 +52,9 @@ function ProductView({ product }) {
       <section className="on-dark bg-brand text-white">
         <div className="wrap py-5">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-mint">
-            <Link to="/products" className="underline-offset-4 hover:text-white hover:underline">Products</Link>
+            <Link to="/products" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-white hover:underline">Products</Link>
             <Icon as={ChevronRight} size={16} />
-            <Link to={`/products?category=${product.category}`} className="underline-offset-4 hover:text-white hover:underline">{cat?.label}</Link>
+            <Link to={`/products?category=${product.category}`} className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-white hover:underline">{cat?.label}</Link>
           </nav>
         </div>
         <div className="ticks" aria-hidden="true" />

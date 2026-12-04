@@ -103,12 +103,12 @@ export default function About() {
             <div className="mt-8 flex items-start gap-3 rounded-lg bg-mint p-5">
               <Icon as={MapPin} className="mt-0.5 shrink-0 text-brand" />
               <div><address className="not-italic font-medium text-brand">{siteConfig.addressLines.map((l) => <span key={l} className="block">{l}</span>)}</address>
-                <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm text-brand underline underline-offset-4">Open in Google Maps</a></div>
+                <a href={mapHref} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[44px] items-center text-sm text-brand underline underline-offset-4">Open in Google Maps</a></div>
             </div>
           </div>
           <dl className="divide-y divide-line self-start border-y border-line">
             <div className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">Contact person</dt><dd>{siteConfig.contactPerson}</dd></div>
-            <div className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">Email</dt><dd><a href={`mailto:${siteConfig.email}`} className="break-all text-brand underline underline-offset-4">{siteConfig.email}</a></dd></div>
+            <div className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">Email</dt><dd><a href={`mailto:${siteConfig.email}`} className="inline-flex min-h-[44px] items-center break-all text-brand underline underline-offset-4">{siteConfig.email}</a></dd></div>
             {details.map(([k, v]) => (
               <div key={k} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">{k}</dt><dd>{v}</dd></div>
             ))}

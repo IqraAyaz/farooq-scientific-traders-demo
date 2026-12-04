@@ -109,7 +109,7 @@ export default function HeroSlider({ slides, onFail, className = '', overlay = n
           {slides.map((s, i) => (
             <button key={s.src} type="button" onClick={() => go(i)} aria-label={`Show photo ${i + 1} of ${n}: ${s.label || ''}`} aria-pressed={i === active}
               className="group/s flex h-11 items-center gap-2 px-1">
-              <span className={`text-[11px] font-semibold tabular-nums transition-colors ${i === active ? 'text-white' : 'text-white/60 group-hover/s:text-white/90'}`}>{String(i + 1).padStart(2, '0')}</span>
+              <span className={`text-[12px] font-semibold tabular-nums transition-colors ${i === active ? 'text-white' : 'text-white/60 group-hover/s:text-white/90'}`}>{String(i + 1).padStart(2, '0')}</span>
               {/* A short graduated scale that fills while this photo is showing. */}
               <span className="slide-scale relative block h-2.5 w-9 overflow-hidden sm:w-12">
                 {i === active && (

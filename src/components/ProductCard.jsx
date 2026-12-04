@@ -70,19 +70,19 @@ export default function ProductCard({ product }) {
             <ProductArt product={product} tone="light" className="h-full w-full p-[10%]" />
           </Photo>
         </div>
-        {product.isSample && <span className="absolute right-2 top-2 rounded-sm bg-white/85 px-1.5 text-[11px] text-muted">Sample</span>}
+        {product.isSample && <span className="absolute right-2 top-2 rounded-sm bg-white/85 px-1.5 text-xs text-muted">Sample</span>}
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <p className="truncate text-[11px] text-accent-stronger sm:text-xs">{cat?.label}</p>
+        <p className="truncate text-xs text-accent-stronger">{cat?.label}</p>
         <h3 className="mt-1 line-clamp-2 font-display text-[1.02rem] leading-snug text-ink sm:text-xl">
           {/* Stretched link: the whole card opens the product page. */}
           <Link to={`/products/${product.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">{product.name}</Link>
         </h3>
         {shown.length > 0 ? (
           <ul className="mt-3 flex flex-wrap gap-1" aria-label="Sizes">
-            {shown.map((s) => <li key={s} className="rounded-full border border-line px-2 py-0.5 text-[11px] tabular-nums text-ink sm:text-xs">{s}</li>)}
-            {sizes.length > shown.length && <li className="px-1 py-0.5 text-[11px] text-muted sm:text-xs" title={sizes.slice(3).join(', ')}>+{sizes.length - shown.length}</li>}
+            {shown.map((s) => <li key={s} className="rounded-full border border-line px-1.5 py-0.5 text-xs tabular-nums text-ink sm:px-2">{s}</li>)}
+            {sizes.length > shown.length && <li className="px-1 py-0.5 text-xs text-muted" title={sizes.slice(3).join(', ')}>+{sizes.length - shown.length}</li>}
           </ul>
         ) : material ? <p className="mt-3 text-xs text-muted">{material}</p> : null}
       </div>

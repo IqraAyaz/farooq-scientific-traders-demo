@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, FlaskConical, GraduationCap, Mail,
+  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, GraduationCap, Mail,
   MessageCircle, Pill, Plus, ReceiptText, School, Send, Truck,
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
@@ -14,8 +14,9 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { quoteTarget, whatsappReady } from '../lib/quote.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
-import { Arrow, Icon, Photo, SkeletonCard, buttonClass, categoryIcons } from '../components/ui.jsx';
+import { Arrow, Icon, Photo, SkeletonCard, buttonClass } from '../components/ui.jsx';
 import { Enter } from '../components/motion.jsx';
+import { CategoryArt } from '../components/GlassArt.jsx';
 import { SearchBox } from '../components/Layout.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -79,19 +80,33 @@ function Hero() {
 function TrustStrip() {
   const wa = whatsappReady();
   const items = [
-    { icon: Flame, text: 'Made in‑house' }, // non-breaking hyphen: never splits as "in- / house"
-    { icon: Truck, text: `Fast delivery ${facts.deliveryTime}` },
-    { icon: ClipboardList, text: 'One quote for whole lists' },
+    { icon: Flame, text: 'Made in‑house', sub: 'Blown in our own workshop' }, // non-breaking hyphen: never splits as "in- / house"
+    { icon: Truck, text: 'Fast delivery', sub: `Within Lahore in ${facts.deliveryTime}` },
+    { icon: ClipboardList, text: 'One quote for whole lists', sub: 'Send the full list, get one price' },
     // "WhatsApp support" is only claimed once a WhatsApp number is set; until then, the true alternative.
-    wa ? { icon: MessageCircle, text: 'WhatsApp support' } : { icon: Mail, text: 'Quotes by email' },
+    wa ? { icon: MessageCircle, text: 'WhatsApp support', sub: 'Ask about stock and sizes' } : { icon: Mail, text: 'Quotes by email', sub: 'Prices sent to your inbox' },
   ];
+  // Dividers: a 2x2 grid on phones and tablets, one row of four on desktop.
+  const cell = (i) => [
+    i % 2 === 0 ? 'border-r pr-3 sm:pr-6' : 'pl-3 sm:pl-6',
+    i >= 2 ? 'border-t lg:border-t-0' : '',
+    i === 1 ? 'lg:border-r' : '',
+    i === 3 ? 'lg:border-r-0' : '',
+  ].join(' ');
   return (
-    <section aria-label="Why order from us" className="border-b border-line bg-white">
-      <ul className="wrap grid grid-cols-2 gap-x-4 gap-y-4 py-5 md:grid-cols-4 md:py-6">
-        {items.map((it) => (
-          <li key={it.text} className="flex items-center gap-2.5 sm:gap-3">
-            <span className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-full bg-mint text-brand"><Icon as={it.icon} size={20} /></span>
-            <span className="text-sm font-semibold leading-snug text-ink sm:text-[15px]"><Ph text={it.text} /></span>
+    <section aria-label="Why order from us" className="on-dark relative bg-deep text-white">
+      {/* A graduated scale along the top edge, the same mark as a measuring cylinder. */}
+      <div aria-hidden="true" className="trust-scale absolute inset-x-0 top-0 h-2.5" />
+      <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
+        {items.map((it, i) => (
+          <li key={it.text} className={`flex items-start gap-3 border-white/10 py-5 sm:items-center sm:gap-4 sm:py-7 lg:px-6 lg:first:pl-0 lg:last:pr-0 ${cell(i)}`}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/15 text-mint ring-1 ring-inset ring-accent/50 sm:h-12 sm:w-12">
+              <Icon as={it.icon} size={20} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-snug text-white sm:text-[15px]"><Ph text={it.text} /></span>
+              <span className="mt-0.5 block text-xs leading-snug text-mint/75"><Ph text={it.sub} /></span>
+            </span>
           </li>
         ))}
       </ul>
@@ -101,12 +116,63 @@ function TrustStrip() {
 
 /* ---------------- 3. Categories ---------------- */
 
+// Each tile takes the next tone; the first category is the large tile on wide screens.
+const CAT_TONES = [
+  { bg: 'bg-deep text-white', art: 'dark', meta: 'text-mint/80', btn: 'border-mint/40 group-hover:border-mint group-hover:bg-mint group-hover:text-deep', fill: 'bg-accent' },
+  { bg: 'bg-mint text-brand', art: 'light', meta: 'text-brand/75', btn: 'border-brand/30 group-hover:border-brand group-hover:bg-brand group-hover:text-white', fill: 'bg-accent-strong' },
+  { bg: 'bg-brand text-white', art: 'dark', meta: 'text-mint/80', btn: 'border-mint/40 group-hover:border-mint group-hover:bg-mint group-hover:text-deep', fill: 'bg-mint' },
+  { bg: 'bg-accent text-deep', art: 'onAccent', meta: 'text-deep/80', btn: 'border-deep/30 group-hover:border-deep group-hover:bg-deep group-hover:text-mint', fill: 'bg-deep' },
+];
+const CAT_SPANS = ['sm:col-span-2 lg:row-span-2', 'sm:col-span-2', '', ''];
+
+// Phones only: long words get one soft hyphen so they break cleanly in the narrow tiles instead of mid-syllable.
+const softBreak = (text) => text.replace(/[A-Za-z]{11,}/g, (w) => `${w.slice(0, Math.ceil(w.length / 2))}\u00AD${w.slice(Math.ceil(w.length / 2))}`);
+
+function CategoryCard({ tile, index }) {
+  const tone = CAT_TONES[index % CAT_TONES.length];
+  const big = index === 0;
+  const artPos = tile.image ? 'inset-0'
+    : big ? '-right-5 -top-3 w-[72%] sm:-right-6 sm:-top-2 sm:w-[52%] lg:-right-10 lg:top-8 lg:w-[76%]'
+    : index === 1 ? '-right-5 -top-3 w-[72%] sm:right-14 sm:top-0 sm:w-[44%] lg:right-16 lg:w-[40%]'
+    : '-right-5 -top-3 w-[72%] sm:-right-6 sm:-top-4 sm:w-[56%] lg:-top-3 lg:w-[60%]';
+  return (
+    <li className={CAT_SPANS[index] ?? ''}>
+      <Link to={tile.to}
+        className={`cat-tile group relative isolate flex h-full min-h-[10rem] flex-col justify-end overflow-hidden rounded-lg py-4 pl-6 pr-2 sm:min-h-[13.5rem] sm:justify-between sm:py-6 sm:pl-12 sm:pr-6 ${tone.bg} ${big ? 'sm:min-h-[16.5rem] lg:pb-8' : ''}`}>
+        {/* Graduated scale on the left edge; it fills like a cylinder when the tile is hovered or focused. */}
+        <span aria-hidden="true" className="cat-gauge absolute bottom-4 left-2.5 top-4 w-3 sm:bottom-6 sm:left-5 sm:top-6">
+          <span className={`cat-gauge-fill absolute bottom-0 left-0 w-[3px] rounded-full ${tone.fill}`} />
+        </span>
+
+        {/* Glassware drawing (or the category photo, once one is uploaded), cropped off the right edge. */}
+        <span aria-hidden="true" className={`pointer-events-none absolute -z-10 transition-transform duration-500 ease-out group-hover:-translate-y-2 motion-reduce:transition-none ${artPos}`}>
+          {tile.image
+            ? <><img src={tile.image} alt="" loading="lazy" className="h-full w-full object-cover" /><span className="absolute inset-0 bg-gradient-to-t from-deep via-deep/60 to-deep/10" /></>
+            : <CategoryArt id={tile.key} tone={tone.art} className="h-auto w-full" />}
+        </span>
+
+        <span className={`order-2 mt-1 text-xs font-semibold sm:order-1 sm:mt-0 ${tile.image ? 'text-mint' : tone.meta}`}>{tile.meta}</span>
+
+        <span className={`order-1 flex items-end justify-between gap-4 sm:order-2 sm:mt-20 ${tile.image ? 'text-white' : ''}`}>
+          <span className="min-w-0">
+            <span className={`block max-sm:break-words font-display leading-tight sm:leading-[1.05] ${big ? 'text-[1.05rem] sm:max-w-[12ch] sm:text-[2.5rem] lg:text-[3.25rem]' : 'text-[1.05rem] sm:max-w-[14ch] sm:text-[1.65rem] lg:text-[1.4rem] xl:text-[1.5rem]'}`}><span className="sm:hidden">{softBreak(tile.label)}</span><span className="hidden sm:inline">{tile.label}</span></span>
+            {big && tile.blurb && <span className={`mt-3 hidden max-w-xs text-sm sm:block ${tile.image ? 'text-mint' : tone.meta}`}>{tile.blurb}</span>}
+          </span>
+          <span className={`absolute right-3 top-3 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors duration-300 sm:static sm:h-11 sm:w-11 ${tone.btn}`}>
+            <ArrowRight size={18} aria-hidden="true" className="h-3.5 w-3.5 -rotate-45 sm:h-[18px] sm:w-[18px] transition-transform duration-300 group-hover:rotate-0 motion-reduce:transition-none" />
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function Categories() {
   const { categories, products } = useCatalog();
   const n = (id) => products.filter((p) => p.category === id).length;
   // Categories with no products listed yet (Quick Fit, custom glassware) say so and open an enquiry.
   const tiles = categories.map((c) => ({
-    key: c.id, to: categoryHref(c.id, products), label: c.label, icon: categoryIcons[c.id] || FlaskConical,
+    key: c.id, to: categoryHref(c.id, products), label: c.label, blurb: c.blurb, image: c.image || photos.category?.[c.id],
     meta: n(c.id) ? `${n(c.id)} ${n(c.id) === 1 ? 'product' : 'products'}` : c.id === 'custom-glassware' ? 'Made to order' : 'On request',
   }));
   return (
@@ -116,19 +182,9 @@ function Categories() {
           <h2 id="cat-title" className={H2}>Shop by category</h2>
           <Link to="/products" className="group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
         </div>
-        {/* 2 columns on phones, one row of 4 from tablets up. */}
-        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {tiles.map((t) => (
-            <li key={t.key}>
-              <Link to={t.to} className="group flex h-full min-h-[7.5rem] flex-col gap-3 rounded-lg border border-line bg-white p-4 transition-[border-color,box-shadow] duration-200 hover:border-brand hover:shadow-soft">
-                <span className="grid h-11 w-11 place-items-center rounded-md bg-mint text-brand transition-colors duration-200 group-hover:bg-brand group-hover:text-white"><Icon as={t.icon} size={22} /></span>
-                <span className="mt-auto">
-                  <span className="block text-[15px] font-semibold leading-snug text-ink">{t.label}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{t.meta}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+        {/* Phones: a compact 2x2 grid. Tablets: two columns, first tile wide. Desktop: a large first tile beside a wide tile and two small ones. */}
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[16rem] lg:grid-cols-4">
+          {tiles.map((t, i) => <CategoryCard key={t.key} tile={t} index={i} />)}
         </ul>
       </div>
     </section>
