@@ -64,7 +64,7 @@ export default function Quote() {
           ))}
           <li className="flex flex-wrap items-center justify-between gap-3 py-4">
             <Link to="/products" className="group inline-flex min-h-[44px] items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">Add more products<Arrow size={16} /></Link>
-            <Button variant="ghost" onClick={clear}>Clear Quote Cart</Button>
+            <Button variant="ghost" className="!px-0 sm:!px-6" onClick={clear}>Clear Quote Cart</Button>
           </li>
         </ul>
 

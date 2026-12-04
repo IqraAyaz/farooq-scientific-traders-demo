@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin } from 'lucide-react';
+import { MapPin, Pause, Play } from 'lucide-react';
 import { sectors, services, siteConfig } from '../config/siteConfig.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import { listCategories, listProducts, useCatalog } from '../services/products.js';
@@ -35,30 +35,81 @@ const steps = [
   ['Get prices and availability', 'The shop replies with prices and availability for the whole list.'],
 ];
 
+const SLIDE_MS = 5000;
+
+/** Hero slideshow: photos crossfade behind the text every few seconds. The pause button stops it;
+ *  for visitors who ask for reduced motion the photos swap without the fade. */
+function useHeroSlides(customImage) {
+  const [failed, setFailed] = useState(() => new Set());
+  const base = photos.heroSlides || [];
+  const all = customImage && !base.some((s) => s.src === customImage)
+    ? [{ src: customImage, focus: '72% 50%', alt: photos.alt.hero }, ...base]
+    : base;
+  const slides = all.filter((s) => !failed.has(s.src));
+  const markFailed = (src) => setFailed((f) => new Set(f).add(src));
+  return { slides, markFailed };
+}
+
 function Hero() {
   const { count } = useQuote();
   const c = useContent('home');
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const fullBleed = Boolean(c.heroImage) && !photoFailed;
+  const { slides, markFailed } = useHeroSlides(c.heroImage);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const fullBleed = slides.length > 0;
+  const active = slides.length ? index % slides.length : 0;
+  const auto = slides.length > 1 && !paused;
+
+  useEffect(() => {
+    if (!auto) return undefined;
+    const t = setInterval(() => { if (!document.hidden) setIndex((i) => (i + 1) % slides.length); }, SLIDE_MS);
+    return () => clearInterval(t);
+  }, [auto, active, slides.length]);
+
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-brand text-white">
+    <section className="on-dark relative isolate overflow-hidden bg-brand text-white" aria-label="Introduction"
+      >
       {fullBleed && (
-        <div className="absolute inset-0 -z-10">
-          {/* The photo fills the hero; a scrim in the brand teal keeps the text side calm and readable. */}
-          <img src={c.heroImage} alt={photos.alt.hero} loading="eager" decoding="async" onError={() => setPhotoFailed(true)}
-            className="h-full w-full object-cover object-[72%_50%]" />
+        // Phones: the photos form a band under the header with the text below on solid teal.
+        // Wide screens: the photos fill the hero and a brand-teal scrim keeps the text side calm.
+        <div className="absolute inset-x-0 top-0 -z-10 h-[min(calc(72px+56vw),calc(72px+22rem))] lg:inset-0 lg:h-auto">
+          {slides.map((s, i) => (
+            <img key={s.src} src={s.src} alt={i === active ? s.alt : ''} aria-hidden={i === active ? undefined : true}
+              loading={i === 0 ? 'eager' : 'lazy'} decoding="async" onError={() => markFailed(s.src)}
+              style={{ '--focus': s.focus, '--focus-m': s.mobileFocus || '50% 50%' }}
+              className={`absolute inset-0 h-full w-full object-cover object-[var(--focus-m)] transition-opacity duration-1000 ease-out lg:object-[var(--focus)] ${i === active ? 'opacity-100' : 'opacity-0'}`} />
+          ))}
           <div className="hero-scrim absolute inset-0" />
         </div>
       )}
-      <div className={`wrap grid items-center gap-12 pb-16 pt-[calc(72px+2.5rem)] md:pb-20 lg:min-h-[min(100svh,820px)] lg:pb-24 ${fullBleed ? 'md:pt-[calc(72px+4rem)]' : 'lg:grid-cols-[1.15fr_1fr] lg:gap-16'}`}>
+      {slides.length > 1 && (
+        <div className="absolute right-3 top-[calc(min(calc(72px+56vw),calc(72px+22rem))-3rem)] z-10 flex items-center lg:bottom-8 lg:right-8 lg:top-auto xl:right-12">
+          {slides.map((s, i) => (
+            <button key={s.src} type="button" aria-label={`Show photo ${i + 1} of ${slides.length}`} aria-pressed={i === active}
+              onClick={() => setIndex(i)} className="group/dot grid h-11 w-8 place-items-center">
+              <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-6 bg-white' : 'w-1.5 bg-white/55 group-hover/dot:bg-white/80'}`} />
+            </button>
+          ))}
+          {(
+            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+              className="grid h-11 w-11 place-items-center rounded text-white/85 transition-colors hover:text-white">
+              <Icon as={paused ? Play : Pause} size={16} />
+            </button>
+          )}
+        </div>
+      )}
+      <div className={`wrap grid items-center gap-12 pb-12 md:pb-20 lg:min-h-[min(100svh,820px)] lg:pb-24 ${fullBleed
+        ? 'pt-[calc(min(calc(72px+56vw),calc(72px+22rem))+1.75rem)] lg:pt-[calc(72px+4rem)]'
+        : 'pt-[calc(72px+2.5rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-16'}`}
+        >
         <Enter className="max-w-2xl">
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.04] text-white">{c.heroTitle}</h1>
-          <p className="lede mt-6 max-w-xl">{c.heroLede}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/products" className={buttonClass('primary')}>Browse products<Arrow /></Link>
-            <Link to={quoteTarget(count)} className={buttonClass('light')}>Request a quote</Link>
+          <h1 className="font-display text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.04] text-white">{c.heroTitle}</h1>
+          <p className="lede mt-4 max-w-xl !text-base sm:mt-6 sm:!text-lg">{c.heroLede}</p>
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
+            <Link to="/products" className={buttonClass('primary', '!px-4 sm:!px-6')}>Browse products<span className="hidden sm:inline-flex"><Arrow /></span></Link>
+            <Link to={quoteTarget(count)} className={buttonClass('light', '!px-4 sm:!px-6')}>Request a quote</Link>
           </div>
-          <div className="mt-10 border-t border-mint/20 pt-5 text-sm">
+          <div className="mt-10 hidden border-t border-mint/20 pt-5 text-sm md:block">
             {c.heroEyebrow && <p className="font-medium text-white">{c.heroEyebrow}</p>}
             <p className="mt-1 flex items-start gap-2 text-mint/90"><Icon as={MapPin} size={18} className="mt-0.5 shrink-0" />{siteConfig.addressLines[0]}, {siteConfig.addressLines[1]}, Lahore</p>
           </div>
@@ -160,7 +211,7 @@ function AboutBlock() {
             <div className="border border-brand/15 bg-white p-6 sm:p-8">
               <p className="text-sm font-medium text-muted">Supplying</p>
               <ul className="mt-3 divide-y divide-line">
-                {sectors.map((s) => <li key={s} className="py-3 font-display text-2xl text-brand">{s}</li>)}
+                {sectors.map((s) => <li key={s} className="py-3 font-display text-xl text-brand sm:text-2xl">{s}</li>)}
               </ul>
             </div>
           )}
@@ -180,8 +231,8 @@ function HowItWorks() {
         </div>
         <ol className="border-t border-brand/20">
           {steps.map(([t, d], i) => (
-            <li key={t} className="grid gap-2 border-b border-brand/20 py-7 sm:grid-cols-[4.5rem_1fr]">
-              <span className="font-display text-3xl tabular-nums text-accent-stronger" aria-hidden="true">{i + 1}</span>
+            <li key={t} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-brand/20 py-7 sm:grid-cols-[4.5rem_1fr]">
+              <span className="font-display text-2xl leading-tight tabular-nums text-accent-stronger sm:text-3xl" aria-hidden="true">{i + 1}</span>
               <div><h3 className="text-2xl">{t}</h3><p className="mt-2 max-w-xl text-muted">{d}</p></div>
             </li>
           ))}

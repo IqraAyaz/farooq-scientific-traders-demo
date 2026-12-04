@@ -23,13 +23,19 @@
   .h-section { @apply font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08]; }
   .lede { @apply text-lg text-muted; }
   /* Brand-teal scrim over the full-bleed hero photo: solid behind the text, clear over the glassware. */
-  .hero-scrim { background: rgba(15, 76, 92, 0.88); }
+  /* Phones: the photo is a band under the header; darken its top for the header and fade its foot into the teal. */
+  .hero-scrim { background: linear-gradient(180deg, rgba(8, 47, 57, 0.7) 0, rgba(8, 47, 57, 0) 34%, rgba(15, 76, 92, 0) 72%, #0F4C5C 100%); }
   @media (min-width: 1024px) {
     .hero-scrim {
       background:
         linear-gradient(0deg, rgba(15, 76, 92, 0.95) 0%, rgba(15, 76, 92, 0) 24%),
         linear-gradient(90deg, #0F4C5C 0%, #0F4C5C 34%, rgba(15, 76, 92, 0.78) 52%, rgba(15, 76, 92, 0) 78%);
     }
+  }
+  /* Banner photo behind a page header: solid enough under the title on phones, clear over the subject on wide screens. */
+  .banner-scrim { background: rgba(15, 76, 92, 0.8); }
+  @media (min-width: 768px) {
+    .banner-scrim { background: linear-gradient(90deg, #0F4C5C 0%, rgba(15, 76, 92, 0.92) 34%, rgba(15, 76, 92, 0.45) 62%, rgba(15, 76, 92, 0.1) 100%); }
   }
   .on-dark .lede { @apply text-mint/90; }
   /* graduated-scale strip: a decorative detail borrowed from laboratory glassware */

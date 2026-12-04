@@ -36,8 +36,8 @@ function Mark({ className = '' }) {
 export function Wordmark({ light = true }) {
   return (
     <Link to="/" className={`flex items-center gap-2.5 ${light ? 'text-white' : 'text-brand'}`} aria-label={`${siteConfig.name}, home`}>
-      <Mark className={`h-8 w-8 shrink-0 ${light ? 'text-mint' : 'text-brand'}`} />
-      <span className="font-display text-[1.125rem] leading-[1.05] sm:text-[1.3rem] sm:leading-none">Farooq<span className="block sm:inline"> Scientific Traders</span></span>
+      <Mark className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${light ? 'text-mint' : 'text-brand'}`} />
+      <span className="font-display text-[1.125rem] leading-[1.05] max-[359px]:text-[0.98rem] sm:text-[1.3rem] sm:leading-none">Farooq<span className="block whitespace-nowrap sm:inline"> Scientific Traders</span></span>
     </Link>
   );
 }
@@ -81,7 +81,16 @@ export default function Layout() {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // The open menu covers the page; stop the page scrolling underneath it.
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnDesktop = () => { if (window.innerWidth >= 768) setOpen(false); };
+    window.addEventListener('resize', closeOnDesktop);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', closeOnDesktop);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
 
   const solid = scrolled || open;
@@ -92,7 +101,7 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 text-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       {siteNotice && <p className="bg-mint px-4 py-2 text-center text-xs text-brand">{siteNotice}</p>}
-      <header className={`on-dark sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-deep shadow-[0_1px_0_rgba(205,239,234,0.14)]' : 'bg-transparent'}`}>
+      <header className={`on-dark sticky top-0 z-40 transition-[background-color,box-shadow] duration-150 ${solid ? 'bg-deep shadow-[0_1px_0_rgba(205,239,234,0.14)]' : 'bg-transparent'}`}>
         <div className="wrap flex h-[72px] items-center justify-between gap-4">
           <Wordmark />
           <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
@@ -107,7 +116,7 @@ export default function Layout() {
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold tabular-nums text-deep max-lg:absolute max-lg:right-0.5 max-lg:top-0.5">{count}</span>
               )}
             </Link>
-            <span className="hidden sm:block"><Link to={target} className={buttonClass('primary', '!min-h-[44px]')}>Request a quote<Arrow size={16} /></Link></span>
+            <span className="hidden sm:block md:hidden lg:block"><Link to={target} className={buttonClass('primary', '!min-h-[44px] whitespace-nowrap')}>Request a quote<Arrow size={16} /></Link></span>
             <button type="button" className="grid h-11 w-11 place-items-center rounded text-white transition-colors hover:bg-white/10 md:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
               <Icon as={open ? X : Menu} />
             </button>
@@ -116,12 +125,12 @@ export default function Layout() {
         <AnimatePresence>
           {open && (
             <motion.nav id="mobile-nav" aria-label="Main" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.28, ease }}
-              className="absolute inset-x-0 top-full border-t border-mint/15 bg-deep pb-6 md:hidden">
+              className="fixed inset-x-0 bottom-0 top-[72px] overflow-y-auto overscroll-contain border-t border-mint/15 bg-deep pb-8 md:hidden">
               <ul className="wrap pt-2">
                 {mobileLinks.map((n, i) => (
                   <motion.li key={n.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i, duration: 0.4, ease }}>
                     <NavLink to={n.to} end={n.end} className={({ isActive }) => `flex min-h-[52px] items-center justify-between border-b border-mint/10 font-display text-2xl ${isActive ? 'text-mint' : 'text-white'}`}>
-                      {n.label}{n.to === '/quote' && count > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold tabular-nums text-deep">{count}</span>}
+                      {n.label}{n.to === '/quote' && count > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 font-sans text-xs font-semibold tabular-nums text-deep">{count}</span>}
                     </NavLink>
                   </motion.li>
                 ))}
@@ -149,7 +158,7 @@ export default function Layout() {
             <p className="mb-3 text-sm font-medium text-mint">Catalogue</p>
             <ul>
               {listCategories().map((c) => (
-                <li key={c.id}><Link to={`/products?category=${c.id}`} className="inline-flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">{c.label}</Link></li>
+                <li key={c.id}><Link to={`/products?category=${c.id}`} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">{c.label}</Link></li>
               ))}
             </ul>
           </nav>
@@ -157,7 +166,7 @@ export default function Layout() {
             <p className="mb-3 text-sm font-medium text-mint">Company</p>
             <ul>
               {[{ to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote Cart' }, { to: '/contact?topic=glass-blowing', label: 'Custom glass blowing' }].map((n) => (
-                <li key={n.to}><Link to={n.to} className="inline-flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">{n.label}</Link></li>
+                <li key={n.to}><Link to={n.to} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">{n.label}</Link></li>
               ))}
             </ul>
           </nav>

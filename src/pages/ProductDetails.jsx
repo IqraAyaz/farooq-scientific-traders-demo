@@ -9,7 +9,6 @@ import { useQuote } from '../context/QuoteContext.jsx';
 import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
 import { Button, Field, Icon, Loading, Photo, ProductImage, QtyStepper, Todo, buttonClass, categoryIcons } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
-import { MaskReveal } from '../components/motion.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import NotFound from './NotFound.jsx';
 
@@ -18,11 +17,11 @@ function Gallery({ product }) {
   const [active, setActive] = useState(0);
   return (
     <div>
-      <MaskReveal eager from="bottom" duration={1} className="group">
+      <div className="group">
         {images.length > 0
-          ? <div className="aspect-square overflow-hidden bg-mint"><Photo eager src={images[active]} alt={`${product.name}, view ${active + 1}`}><ProductArt product={product} tone="light" className="h-full w-full p-[14%]" /></Photo></div>
-          : <ProductImage product={product} ratio="aspect-square" />}
-      </MaskReveal>
+          ? <div className="aspect-[4/3] overflow-hidden bg-mint sm:aspect-square"><Photo eager src={images[active]} alt={`${product.name}, view ${active + 1}`}><ProductArt product={product} tone="light" className="h-full w-full p-[14%]" /></Photo></div>
+          : <ProductImage product={product} ratio="aspect-[4/3] sm:aspect-square" />}
+      </div>
       {images.length > 1 && (
         <ul className="mt-3 flex gap-3" aria-label="Product images">
           {images.map((src, i) => (
@@ -30,7 +29,7 @@ function Gallery({ product }) {
           ))}
         </ul>
       )}
-      {!product.image && !product.images?.length && <p className="mt-3 text-xs text-muted">Illustration. Product photograph to be added.</p>}
+      {!product.image && !product.images?.length && <p className="mt-3 text-xs text-muted">Illustration</p>}
     </div>
   );
 }

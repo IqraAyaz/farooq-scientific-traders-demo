@@ -90,14 +90,22 @@ export const SkeletonCard = () => (
 );
 
 /** Dark page opener used by inner pages. The header floats over it (see Layout). */
-export function PageHeader({ title, lede, children, aside }) {
+export function PageHeader({ title, lede, children, aside, image }) {
   return (
-    <section className="on-dark relative overflow-hidden bg-brand text-white">
-      <div className={`wrap pb-14 pt-[calc(72px+3rem)] md:pb-20 md:pt-[calc(72px+4.5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
+    <section className="on-dark relative isolate overflow-hidden bg-brand text-white">
+      {image && (
+        // Optional banner photo: subject on the right, a brand-teal scrim keeps the title side readable.
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <img src={image.src} alt="" loading="eager" decoding="async" style={{ '--focus': image.focus || '70% 50%' }}
+            className="h-full w-full object-cover object-[var(--focus)]" />
+          <div className="banner-scrim absolute inset-0" />
+        </div>
+      )}
+      <div className={`wrap pb-10 pt-[calc(72px+2rem)] md:pb-20 md:pt-[calc(72px+4.5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
         <Enter className="max-w-3xl">
           <h1 className="h-display text-white">{title}</h1>
-          {lede && <p className="lede mt-5 max-w-xl">{lede}</p>}
-          {children && <div className="mt-8">{children}</div>}
+          {lede && <p className="lede mt-3 max-w-xl max-sm:!text-base sm:mt-5">{lede}</p>}
+          {children && <div className="mt-6 sm:mt-8">{children}</div>}
         </Enter>
         {aside}
       </div>
