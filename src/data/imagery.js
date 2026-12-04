@@ -12,12 +12,12 @@
 // Only use photographs that are genuinely of the business's stock, or clearly licensed.
 // ============================================================
 export const photos = {
-  hero: null,
+  hero: '/images/hero-glassware.png',
   glassblowing: null,
   about: null,
   category: { 'beakers-flasks': null, measuring: null, 'tubes-dishes': null, equipment: null, safety: null },
   alt: {
-    hero: 'Laboratory flasks, a beaker and a measuring cylinder on a bench',
+    hero: 'Laboratory glassware on a bench: a conical flask, round-bottom flask, beaker, measuring cylinder, test tubes and Petri dishes, with glass being worked in a flame behind',
     glassblowing: 'Custom scientific glassware being worked by a glass blower',
     about: 'Laboratory glassware and equipment',
   },

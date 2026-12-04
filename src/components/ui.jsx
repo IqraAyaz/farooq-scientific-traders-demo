@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, ArrowRight, FlaskConical, Glasses, Image as ImageIcon, Loader2, Microscope, Minus, Plus, Ruler, TestTube } from 'lucide-react';
 import { ProductArt } from './GlassArt.jsx';
-import { SplitText } from './motion.jsx';
+import { Enter } from './motion.jsx';
 
 // One icon family (Lucide), one stroke weight.
 export const Icon = ({ as: C, size = 20, ...p }) => <C size={size} strokeWidth={1.75} aria-hidden="true" {...p} />;
@@ -45,10 +45,8 @@ export function Field({ id, label, required, optional, error, hint, as: Tag = 'i
   );
 }
 
-export const Todo = ({ children }) => (
-  <span className="inline-flex items-center rounded-sm border border-dashed border-brand/50 bg-mint px-2 py-0.5 text-xs font-medium text-brand">TODO: {children}</span>
-);
-
+/** A value the business has not confirmed yet, shown as quiet text (never a developer note). */
+export const Todo = ({ children }) => <span className="text-muted">{children}</span>;
 /** Kept for compatibility. Prefer <ProductImage />. */
 export function PlaceholderImage({ label, className = '' }) {
   return (
@@ -66,12 +64,12 @@ export function Photo({ src, alt, className = '', eager = false, children }) {
   return <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />;
 }
 
-/** Consistent product image treatment: mint studio surface, centred subject, slow zoom on hover. */
+/** Consistent product image treatment: flat mint studio surface, centred subject. */
 export function ProductImage({ product, tone = 'light', className = '', ratio = 'aspect-[4/5]' }) {
-  const bg = tone === 'dark' ? 'bg-gradient-to-b from-brand to-deep' : 'bg-gradient-to-b from-mint/70 to-mint';
+  const bg = tone === 'dark' ? 'bg-brand' : 'bg-mint';
   return (
     <div className={`relative overflow-hidden ${ratio} ${bg} ${className}`}>
-      <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]">
+      <div className="absolute inset-0">
         <Photo src={product.image} alt={`${product.name}`}>
           <ProductArt product={product} tone={tone} className="h-full w-full p-[5%]" />
         </Photo>
@@ -92,16 +90,15 @@ export const SkeletonCard = () => (
 );
 
 /** Dark page opener used by inner pages. The header floats over it (see Layout). */
-export function PageHeader({ eyebrow, title, emphasis, lede, children, aside }) {
+export function PageHeader({ title, lede, children, aside }) {
   return (
-    <section className="on-dark relative overflow-hidden bg-gradient-to-br from-brand to-deep text-white">
-      <div className={`wrap pb-14 pt-[calc(72px+3.5rem)] md:pb-20 md:pt-[calc(72px+5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
-        <div className="max-w-3xl">
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <SplitText as="h1" text={title} emphasis={emphasis} className="h-display mt-5 block text-white" />
+    <section className="on-dark relative overflow-hidden bg-brand text-white">
+      <div className={`wrap pb-14 pt-[calc(72px+3rem)] md:pb-20 md:pt-[calc(72px+4.5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
+        <Enter className="max-w-3xl">
+          <h1 className="h-display text-white">{title}</h1>
           {lede && <p className="lede mt-5 max-w-xl">{lede}</p>}
           {children && <div className="mt-8">{children}</div>}
-        </div>
+        </Enter>
         {aside}
       </div>
       <div className="ticks" aria-hidden="true" />

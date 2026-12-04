@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, Factory, Flame, Link2, MapPin, Microscope } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { sectors, services, siteConfig } from '../config/siteConfig.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import { listCategories, listProducts, useCatalog } from '../services/products.js';
@@ -9,18 +10,15 @@ import { quoteTarget } from '../lib/quote.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
 import { Arrow, Icon, Photo, SkeletonCard, buttonClass } from '../components/ui.jsx';
-import { DrawLine, MaskReveal, Parallax, Reveal, SplitText } from '../components/motion.jsx';
-import { HeroScene, ProductArt } from '../components/GlassArt.jsx';
+import { Enter } from '../components/motion.jsx';
+import { HeroScene } from '../components/GlassArt.jsx';
 import CategoryTile from '../components/CategoryTile.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import GlassBlowing from '../components/GlassBlowing.jsx';
 
 const FEATURED = ['conical-flask', 'burette', 'binocular-microscope'];
 
-const sectorText = `${sectors.slice(0, -1).map((s) => s.replace(' laboratories', '')).join(', ').toLowerCase()} and ${sectors.at(-1).toLowerCase()}`;
-
-// Confirmed services (siteConfig.services), with an icon each. In-house work comes first.
-const serviceIcons = { 'glassware-manufacturing': Factory, 'glass-blowing': Flame, 'quick-fit': Link2, equipment: Microscope, 'general-order': ClipboardCheck };
+// Confirmed services (siteConfig.services), each with a short qualifier. In-house work comes first.
 const serviceShort = {
   'glassware-manufacturing': 'Made in-house',
   'glass-blowing': 'Blown to requirement',
@@ -29,50 +27,50 @@ const serviceShort = {
   'general-order': 'Whole lists, one supplier',
 };
 
-const reasons = [
-  ['We make glassware, not only sell it', 'Our own glassware manufacturing and glass blowing means standard items and special apparatus can both be made to your requirement.'],
-  ['Glassware and equipment in one place', 'Quick Fit glassware, everyday glassware, instruments and consumables, so one enquiry can cover a whole laboratory list.'],
-  ['A Quote Cart, not guesswork', 'Add items with the size and quantity you need, then request prices and availability for the whole list in one WhatsApp message.'],
-  ['An office you can visit', `${siteConfig.addressLines[0]}, ${siteConfig.addressLines[1]}, Lahore.`],
+// How the Quote Cart works, in the order a buyer does it. The numbers are a real sequence.
+const steps = [
+  ['Find each item', 'Search or browse the catalogue and choose the size you need.'],
+  ['Add it to your Quote Cart', 'Set a quantity for each item. The cart keeps your list on this device until you send it.'],
+  ['Send the list', 'Every item, size and quantity is written out for you. Check it and send it as one request.'],
+  ['Get prices and availability', 'The shop replies with prices and availability for the whole list.'],
 ];
-
-// Rows of the decorative graduated scale beside the hero artwork.
-const scale = Array.from({ length: 21 }, (_, i) => i);
 
 function Hero() {
   const { count } = useQuote();
   const c = useContent('home');
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const fullBleed = Boolean(c.heroImage) && !photoFailed;
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-gradient-to-br from-deep via-brand to-brand text-white">
-      <div className="wrap grid items-center gap-12 pb-16 pt-[calc(72px+3rem)] md:pb-20 lg:min-h-[min(100svh,820px)] lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:pb-24">
-        <div className="max-w-2xl">
-          <Reveal y={10}><p className="eyebrow">{c.heroEyebrow}</p></Reveal>
-          <SplitText as="h1" key={c.heroTitle} text={c.heroTitle} emphasis={c.heroEmphasis} delay={0.25}
-            className="mt-6 block font-display text-[clamp(2.5rem,5vw,4.4rem)] leading-[1.04] text-white" />
-          <Reveal delay={0.9}>
-            <p className="lede mt-7 max-w-xl">{c.heroLede}</p>
-          </Reveal>
-          <Reveal delay={1.05} y={22}>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link to="/products" className={buttonClass('primary')}>Explore products<Arrow /></Link>
-              <Link to={quoteTarget(count)} className={buttonClass('light')}>Request a quote</Link>
-            </div>
-            <p className="mt-8 flex items-start gap-2 text-sm text-mint/90"><Icon as={MapPin} size={18} className="mt-0.5 shrink-0" />{siteConfig.addressLines[0]}, {siteConfig.addressLines[1]}, Lahore</p>
-          </Reveal>
+    <section className="on-dark relative isolate overflow-hidden bg-brand text-white">
+      {fullBleed && (
+        <div className="absolute inset-0 -z-10">
+          {/* The photo fills the hero; a scrim in the brand teal keeps the text side calm and readable. */}
+          <img src={c.heroImage} alt={photos.alt.hero} loading="eager" decoding="async" onError={() => setPhotoFailed(true)}
+            className="h-full w-full object-cover object-[72%_50%]" />
+          <div className="hero-scrim absolute inset-0" />
         </div>
-
-        <div className="relative mx-auto w-full max-w-[32rem] lg:max-w-none">
-          <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-t-full border border-mint/25 sm:block" aria-hidden="true" />
-          <Parallax offset={22}>
-            <MaskReveal eager from="bottom" duration={1.5} delay={0.35} className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-deep shadow-lift">
-              <Photo eager src={c.heroImage} alt={photos.alt.hero}><HeroScene className="h-full w-full" /></Photo>
-            </MaskReveal>
-          </Parallax>
-          <div className="absolute -left-5 bottom-10 hidden h-64 w-12 flex-col justify-between py-1 text-[0.625rem] font-medium tracking-wider text-mint/80 xl:flex" aria-hidden="true">
-            {scale.filter((i) => i % 5 === 0).map((i) => <span key={i} className="flex items-center gap-1.5"><span className="w-4 border-t border-mint/70" />{100 - i * 5}</span>)}
+      )}
+      <div className={`wrap grid items-center gap-12 pb-16 pt-[calc(72px+2.5rem)] md:pb-20 lg:min-h-[min(100svh,820px)] lg:pb-24 ${fullBleed ? 'md:pt-[calc(72px+4rem)]' : 'lg:grid-cols-[1.15fr_1fr] lg:gap-16'}`}>
+        <Enter className="max-w-2xl">
+          <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.04] text-white">{c.heroTitle}</h1>
+          <p className="lede mt-6 max-w-xl">{c.heroLede}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/products" className={buttonClass('primary')}>Browse products<Arrow /></Link>
+            <Link to={quoteTarget(count)} className={buttonClass('light')}>Request a quote</Link>
           </div>
-          {!c.heroImage && <p className="absolute bottom-3 right-4 text-[0.625rem] uppercase tracking-[0.18em] text-mint/70">Studio illustration</p>}
-        </div>
+          <div className="mt-10 border-t border-mint/20 pt-5 text-sm">
+            {c.heroEyebrow && <p className="font-medium text-white">{c.heroEyebrow}</p>}
+            <p className="mt-1 flex items-start gap-2 text-mint/90"><Icon as={MapPin} size={18} className="mt-0.5 shrink-0" />{siteConfig.addressLines[0]}, {siteConfig.addressLines[1]}, Lahore</p>
+          </div>
+        </Enter>
+
+        {!fullBleed && (
+          <Enter delay={0.1} className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:max-w-none">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-deep">
+              <HeroScene className="h-full w-full" />
+            </div>
+          </Enter>
+        )}
       </div>
       <div className="ticks" aria-hidden="true" />
     </section>
@@ -82,11 +80,11 @@ function Hero() {
 function TrustBand() {
   return (
     <section aria-label="Our services" className="bg-mint">
-      <ul className="wrap grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-5">
+      <ul className="wrap grid grid-cols-2 lg:grid-cols-5">
         {services.map((s, i) => (
-          <li key={s.id} className={`flex items-start gap-3 border-brand/15 py-5 pr-4 lg:border-l lg:px-5 lg:py-6 lg:first:border-l-0 lg:first:pl-0 ${i === 4 ? 'min-[480px]:col-span-2 lg:col-span-1' : ''}`}>
-            <Icon as={serviceIcons[s.id]} size={24} className="mt-0.5 shrink-0 text-brand" />
-            <div><p className="font-display text-lg leading-tight text-brand">{s.id === 'equipment' ? 'Laboratory equipment' : s.title}</p><p className="mt-1 text-sm text-ink/80">{serviceShort[s.id]}</p></div>
+          <li key={s.id} className={`border-brand/15 py-5 pr-4 lg:border-l lg:px-5 lg:py-6 lg:first:border-l-0 lg:first:pl-0 ${i === 4 ? 'col-span-2 lg:col-span-1' : ''}`}>
+            <p className="font-display text-lg leading-tight text-brand">{s.id === 'equipment' ? 'Laboratory equipment' : s.title}</p>
+            <p className="mt-1 text-sm text-ink/80">{serviceShort[s.id]}</p>
           </li>
         ))}
       </ul>
@@ -98,27 +96,23 @@ function Categories() {
   useCatalog();
   const cats = listCategories();
   const layout = [
-    { tone: 'deep', place: 'lg:col-span-7', min: 'min-h-[22rem] lg:min-h-[24rem]', from: 'left' },
-    { tone: 'mint', place: 'lg:col-span-5', min: 'min-h-[22rem] lg:min-h-[24rem]', from: 'right' },
-    { tone: 'accent', place: 'lg:col-span-5', min: 'min-h-[22rem] lg:min-h-[24rem]', from: 'left' },
-    { tone: 'brand', place: 'lg:col-span-7', min: 'min-h-[22rem] lg:min-h-[24rem]', from: 'right' },
-    { tone: 'mint', place: 'lg:col-span-12', min: 'min-h-[22rem] lg:min-h-[16rem]', from: 'bottom', wide: true },
+    { tone: 'deep', place: 'lg:col-span-7', min: 'min-h-[23rem] lg:min-h-[24rem]' },
+    { tone: 'mint', place: 'lg:col-span-5', min: 'min-h-[23rem] lg:min-h-[24rem]' },
+    { tone: 'mint', place: 'lg:col-span-5', min: 'min-h-[23rem] lg:min-h-[24rem]' },
+    { tone: 'brand', place: 'lg:col-span-7', min: 'min-h-[23rem] lg:min-h-[24rem]' },
+    { tone: 'mint', place: 'lg:col-span-12', min: 'min-h-[23rem] lg:min-h-[16rem]', wide: true },
   ];
   return (
-    <section className="bg-canvas py-24 md:py-32" aria-labelledby="cat-title">
+    <section className="bg-canvas py-20 md:py-28" aria-labelledby="cat-title">
       <div className="wrap">
-        <div className="mb-12 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
-          <div>
-            <p className="eyebrow">The range</p>
-            <SplitText as="h2" inView text="Everything a laboratory bench needs" emphasis="laboratory" emphClass="italic text-accent-stronger" className="h-section mt-4 block" />
-            <span id="cat-title" className="sr-only">Product categories</span>
-          </div>
-          <p className="lede max-w-md md:justify-self-end">Five categories to start from. The final range will be confirmed by the business.</p>
+        <div className="mb-10 grid gap-4 md:mb-12 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-6">
+          <h2 id="cat-title" className="h-section">Browse by category</h2>
+          <p className="lede max-w-md md:justify-self-end">Start from a category, or <Link to="/products" className="text-brand underline underline-offset-4">search the full catalogue</Link> if you know the item name.</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-12">
           {cats.map((c, i) => {
             const l = layout[i % layout.length];
-            return <MaskReveal key={c.id} from={l.from} duration={1.1} delay={0.05 * i} className={l.place}><CategoryTile category={c} index={i} tone={l.tone} wide={l.wide} className={`h-full w-full ${l.min}`} /></MaskReveal>;
+            return <div key={c.id} className={l.place}><CategoryTile category={c} tone={l.tone} wide={l.wide} className={`h-full w-full ${l.min}`} /></div>;
           })}
         </div>
       </div>
@@ -131,20 +125,18 @@ function Featured() {
   const flagged = (data || []).filter((p) => p.featured);
   const picks = flagged.length ? flagged.slice(0, 6) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
   return (
-    <section className="border-t border-line bg-canvas py-24 md:py-28" aria-labelledby="feat-title">
+    <section className="border-t border-line bg-canvas py-16 md:py-24" aria-labelledby="feat-title">
       <div className="wrap">
-        <div className="mb-14 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">
           <div>
-            <p className="eyebrow">From the catalogue</p>
-            <SplitText as="h2" inView text="Featured products" className="h-section mt-4 block" />
-            <span id="feat-title" className="sr-only">Featured products</span>
+            <h2 id="feat-title" className="h-section">Featured products</h2>
             <p className="mt-3 max-w-lg text-sm text-muted">Sample listings while the full product list is prepared. Prices and availability on request.</p>
           </div>
           <Link to="/products" className={buttonClass('secondary', 'self-start')}>View all products<Arrow size={16} /></Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {loading && FEATURED.map((id) => <SkeletonCard key={id} />)}
-          {picks.map((p, i) => <ProductCard key={p.id} product={p} tone={i === 1 ? 'dark' : 'light'} />)}
+          {picks.map((p) => <ProductCard key={p.id} product={p} tone="light" />)}
         </div>
       </div>
     </section>
@@ -152,49 +144,47 @@ function Featured() {
 }
 
 function AboutBlock() {
+  const c = useContent('home');
   return (
-    <section className="bg-mint/50 py-24 md:py-28" aria-labelledby="about-title">
-      <div className="wrap grid items-center gap-14 lg:grid-cols-[1fr_1fr] lg:gap-24">
-        <div className="mx-auto grid w-full max-w-lg grid-cols-6 grid-rows-5 gap-3 lg:mx-0" style={{ aspectRatio: '1 / 1' }}>
-          <MaskReveal from="top" className="col-span-3 col-start-1 row-span-5 row-start-1 bg-brand"><ProductArt product={{ id: 'binocular-microscope', name: 'Microscope' }} tone="dark" className="h-full w-full p-3" /></MaskReveal>
-          <MaskReveal from="right" delay={0.15} className="col-span-3 col-start-4 row-span-3 row-start-1 bg-mint"><ProductArt product={{ id: 'conical-flask', name: 'Conical flask' }} tone="light" className="h-full w-full p-2" /></MaskReveal>
-          <MaskReveal from="bottom" delay={0.3} className="col-span-3 col-start-4 row-span-2 row-start-4 bg-accent"><ProductArt product={{ id: 'test-tubes', name: 'Test tubes' }} tone="onAccent" className="h-full w-full p-1" /></MaskReveal>
-        </div>
+    <section className="bg-mint/50 py-20 md:py-28" aria-labelledby="about-title">
+      <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-24">
         <div>
-          <p className="eyebrow">About the business</p>
-          <SplitText as="h2" inView text="A laboratory supplier in New Anarkali, Lahore" emphasis="New Anarkali, Lahore" emphClass="italic text-accent-stronger" className="h-section mt-4 block" />
-          <span id="about-title" className="sr-only">About {siteConfig.name}</span>
-          <Reveal>
-            <p className="mt-6 max-w-xl text-lg">{siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies equipment and scientific instruments to {sectorText}.</p>
-            <p className="mt-4 max-w-xl text-muted">Find the item you need, add it to your Quote Cart with the size and quantity, and request a quotation on WhatsApp in one message.</p>
-            <Link to="/about" className={buttonClass('dark', 'mt-8')}>More about us<Arrow /></Link>
-          </Reveal>
+          <h2 id="about-title" className="h-section">A laboratory supplier in New Anarkali, Lahore</h2>
+          <p className="mt-6 max-w-xl text-lg">{siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies Quick Fit glassware, laboratory equipment and scientific instruments.</p>
+          <Link to="/about" className={buttonClass('dark', 'mt-8')}>More about us<Arrow /></Link>
+        </div>
+        <div className="lg:order-first">
+          {c.aboutImage ? (
+            <div className="aspect-[4/3] overflow-hidden bg-mint"><Photo src={c.aboutImage} alt={photos.alt.about} /></div>
+          ) : (
+            <div className="border border-brand/15 bg-white p-6 sm:p-8">
+              <p className="text-sm font-medium text-muted">Supplying</p>
+              <ul className="mt-3 divide-y divide-line">
+                {sectors.map((s) => <li key={s} className="py-3 font-display text-2xl text-brand">{s}</li>)}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-function Why() {
+function HowItWorks() {
   return (
-    <section className="bg-canvas py-24 md:py-32" aria-labelledby="why-title">
-      <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+    <section className="bg-canvas py-20 md:py-28" aria-labelledby="how-title">
+      <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="eyebrow">Why choose us</p>
-          <SplitText as="h2" inView text="Straightforward supply for working laboratories" emphasis="working" emphClass="italic text-accent-stronger" className="h-section mt-4 block" />
-          <span id="why-title" className="sr-only">Why choose {siteConfig.name}</span>
+          <h2 id="how-title" className="h-section">How a quotation works</h2>
+          <p className="mt-4 max-w-md text-muted">Built for requisition lists: send everything you need in one request instead of item by item.</p>
         </div>
-        <ol>
-          {reasons.map(([t, d], i) => (
-            <li key={t}>
-              <DrawLine className="h-px bg-brand/25" delay={0.05 * i} />
-              <Reveal className="grid gap-2 py-8 sm:grid-cols-[4.5rem_1fr]">
-                <span className="font-display text-3xl text-accent-stronger" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <div><h3 className="text-2xl">{t}</h3><p className="mt-2 max-w-xl text-muted">{d}</p></div>
-              </Reveal>
+        <ol className="border-t border-brand/20">
+          {steps.map(([t, d], i) => (
+            <li key={t} className="grid gap-2 border-b border-brand/20 py-7 sm:grid-cols-[4.5rem_1fr]">
+              <span className="font-display text-3xl tabular-nums text-accent-stronger" aria-hidden="true">{i + 1}</span>
+              <div><h3 className="text-2xl">{t}</h3><p className="mt-2 max-w-xl text-muted">{d}</p></div>
             </li>
           ))}
-          <li><DrawLine className="h-px bg-brand/25" /></li>
         </ol>
       </div>
     </section>
@@ -204,21 +194,16 @@ function Why() {
 function EnquiryCta() {
   const { count } = useQuote();
   return (
-    <section className="relative overflow-hidden bg-mint py-24 md:py-28" aria-labelledby="cta-title">
-      <div className="pointer-events-none absolute -right-10 bottom-0 hidden h-[130%] w-[28rem] translate-y-[18%] opacity-60 lg:block" aria-hidden="true">
-        <ProductArt product={{ id: 'conical-flask' }} tone="light" className="h-full w-full" />
-      </div>
-      <div className="wrap relative">
-        <p className="eyebrow">Enquiries</p>
-        <SplitText as="h2" inView text="Tell us what your laboratory needs." emphasis="laboratory" emphClass="italic text-accent-stronger" className="h-display mt-4 block max-w-3xl" />
-        <span id="cta-title" className="sr-only">Send an enquiry</span>
-        <Reveal>
-          <p className="mt-6 max-w-xl text-lg text-ink/80">Can’t see the item you need? Send a message with what you are looking for, or build a Quote Cart from the catalogue.</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to={quoteTarget(count)} className={buttonClass('dark')}>Request a Quote<Arrow /></Link>
-            <Link to="/contact" className={buttonClass('secondary')}>Send an enquiry</Link>
-          </div>
-        </Reveal>
+    <section className="bg-mint py-20 md:py-24" aria-labelledby="cta-title">
+      <div className="wrap grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div>
+          <h2 id="cta-title" className="h-section max-w-2xl">Can’t find the item you need?</h2>
+          <p className="mt-5 max-w-xl text-lg text-ink/80">Describe it in a message, with the size and quantity if you know them. Special glassware can be blown to your drawing or sample.</p>
+        </div>
+        <div className="flex flex-wrap gap-3 lg:justify-end">
+          <Link to="/contact" className={buttonClass('dark')}>Send an enquiry<Arrow /></Link>
+          <Link to={quoteTarget(count)} className={buttonClass('secondary')}>Request a quote</Link>
+        </div>
       </div>
     </section>
   );
@@ -234,7 +219,7 @@ export default function Home() {
       <Featured />
       <AboutBlock />
       <GlassBlowing />
-      <Why />
+      <HowItWorks />
       <EnquiryCta />
     </>
   );

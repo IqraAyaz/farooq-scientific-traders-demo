@@ -68,7 +68,7 @@ export default function Contact() {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(siteConfig.mapQuery)}&output=embed`;
   return (
     <>
-      <PageHeader eyebrow="Contact" title="Ask about a product, quantity or price" emphasis="price" lede="Include the item name and size if you know them. For custom glass blowing, describe what your work needs." />
+      <PageHeader title="Ask about a product, quantity or price" lede="Include the item name and size if you know them. For custom glass blowing, describe what your work needs." />
       <div className="wrap grid gap-14 py-14 md:py-20 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
         <div>
           {status === 'success' || status === 'mailto' ? (

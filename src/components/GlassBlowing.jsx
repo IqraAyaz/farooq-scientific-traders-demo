@@ -4,7 +4,7 @@ import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
 import { Check } from 'lucide-react';
 import { Arrow, Icon, Photo, buttonClass } from './ui.jsx';
-import { MaskReveal, Reveal, SplitText, ease } from './motion.jsx';
+import { ease } from './motion.jsx';
 
 /** Pen-drawn technical sketch: the lines draw themselves once as the sheet comes into view. */
 function Sketch() {
@@ -44,12 +44,10 @@ export default function GlassBlowing() {
   const c = useContent('home');
   return (
     <section className="on-dark relative overflow-hidden bg-deep text-white" aria-labelledby="gb-title">
-      <div className="wrap grid items-center gap-14 py-24 md:py-32 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <div className="wrap grid items-center gap-14 py-20 md:py-32 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <p className="eyebrow">In-house manufacturing</p>
-          <SplitText as="h2" inView key={c.gbTitle} text={c.gbTitle} emphasis={c.gbEmphasis} className="h-display mt-5 block text-white" />
-          <span id="gb-title" className="sr-only">Glassware manufacturing and glass blowing</span>
-          <Reveal delay={0.1}>
+          <h2 id="gb-title" className="h-display text-white">{c.gbTitle}</h2>
+          <div>
             <p className="lede mt-6 max-w-lg">{c.gbLede}</p>
             <ul className="mt-7 grid max-w-lg gap-3 text-white">
               {['Glassware manufacturing to standard patterns', 'Glass blowing for custom and specialised apparatus', 'Quick Fit ground-joint glassware'].map((t) => (
@@ -60,13 +58,13 @@ export default function GlassBlowing() {
               <Link to="/contact?topic=glass-blowing" className={buttonClass('primary')}>Discuss a custom requirement<Arrow /></Link>
               <Link to="/products" className={buttonClass('light')}>See standard glassware</Link>
             </div>
-          </Reveal>
+          </div>
         </div>
-        <MaskReveal from="left" duration={1.4} className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden border border-mint/25 bg-gradient-to-br from-brand to-deep p-4 sm:p-6">
+        <div className="relative">
+          <div className="relative aspect-[4/3] overflow-hidden border border-mint/25 bg-brand p-4 sm:p-6">
             <Photo src={c.gbImage} alt={photos.alt.glassblowing}><Sketch /></Photo>
           </div>
-        </MaskReveal>
+        </div>
       </div>
       <div className="ticks" aria-hidden="true" />
     </section>

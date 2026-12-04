@@ -5,12 +5,13 @@
 /* ---------- Design system ----------
    Type:    DM Serif Display (headings) + DM Sans (body)
    Radii:   6px controls, 10px panels, arches only in the hero
-   Motion:  ease-out-expo (0.22,1,0.36,1); 150ms feedback, 300ms hover, 0.9-1.3s reveals
+   Motion:  ease-out-expo (0.22,1,0.36,1); 150ms feedback, 300ms hover, one short entrance per page
    Layout:  .wrap = 80rem max, 5/8/12 gutters; breakpoints are Tailwind defaults (640/768/1024/1280) */
 @layer base {
   html { scroll-behavior: smooth; }
   body { @apply bg-canvas font-sans text-base text-ink antialiased; }
-  h1, h2, h3, h4 { @apply font-display font-normal tracking-tight text-brand; }
+  h1, h2, h3, h4 { @apply font-display font-normal tracking-tight text-brand; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
   :focus-visible { outline: 3px solid #2A9D8F; outline-offset: 3px; border-radius: 4px; }
   .on-dark :focus-visible { outline-color: #CDEFEA; }
   ::selection { background: #2A9D8F; color: #082F39; }
@@ -18,12 +19,18 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-accent-stronger; }
-  .eyebrow::before { content: ''; display: inline-block; width: 1.75rem; height: 1px; background: currentColor; vertical-align: middle; margin-right: 0.75rem; }
-  .on-dark .eyebrow { @apply text-mint; }
-  .h-display { @apply font-display text-[clamp(2.5rem,5.2vw,4.6rem)] leading-[1.04]; }
+  .h-display { @apply font-display text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.06]; }
   .h-section { @apply font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08]; }
   .lede { @apply text-lg text-muted; }
+  /* Brand-teal scrim over the full-bleed hero photo: solid behind the text, clear over the glassware. */
+  .hero-scrim { background: rgba(15, 76, 92, 0.88); }
+  @media (min-width: 1024px) {
+    .hero-scrim {
+      background:
+        linear-gradient(0deg, rgba(15, 76, 92, 0.95) 0%, rgba(15, 76, 92, 0) 24%),
+        linear-gradient(90deg, #0F4C5C 0%, #0F4C5C 34%, rgba(15, 76, 92, 0.78) 52%, rgba(15, 76, 92, 0) 78%);
+    }
+  }
   .on-dark .lede { @apply text-mint/90; }
   /* graduated-scale strip: a decorative detail borrowed from laboratory glassware */
   .ticks {

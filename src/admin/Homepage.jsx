@@ -32,8 +32,6 @@ export default function Homepage() {
     e.preventDefault();
     const errs = {};
     if (!v.heroTitle.trim()) errs.heroTitle = true;
-    if (v.heroEmphasis && !v.heroTitle.includes(v.heroEmphasis)) errs.heroEmphasis = 'The highlighted words must appear in the heading exactly.';
-    if (v.gbEmphasis && !v.gbTitle.includes(v.gbEmphasis)) errs.gbEmphasis = 'The highlighted words must appear in the heading exactly.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true); setError(null);
@@ -52,12 +50,8 @@ export default function Homepage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-5 p-5 sm:p-6">
           <h2 className="text-xl">Top of the page</h2>
-          <TextRow id="heroEyebrow" label="Small label above the heading" value={v.heroEyebrow} onChange={set('heroEyebrow')} maxLength={80} />
+          <TextRow id="heroEyebrow" label="Business description (shown under the buttons)" value={v.heroEyebrow} onChange={set('heroEyebrow')} maxLength={80} />
           <TextRow id="heroTitle" label="Main heading" value={v.heroTitle} onChange={set('heroTitle')} maxLength={90} />
-          <div>
-            <TextRow id="heroEmphasis" label="Highlighted words" hint="Shown in italic mint. Must be copied exactly from the heading, or left empty." value={v.heroEmphasis} onChange={set('heroEmphasis')} maxLength={60} />
-            {errors.heroEmphasis && <p role="alert" className="mt-1 text-sm text-danger">{errors.heroEmphasis}</p>}
-          </div>
           <TextRow id="heroLede" label="Introduction" rows={3} value={v.heroLede} onChange={set('heroLede')} />
           <div><p className="mb-1.5 text-sm font-medium">Photo</p><SingleImage value={v.heroImage} onChange={set('heroImage')} folder="homepage" alt="Homepage photo" /></div>
         </Card>
@@ -65,10 +59,6 @@ export default function Homepage() {
           <Card className="space-y-5 p-5 sm:p-6">
             <h2 className="text-xl">Glass blowing section</h2>
             <TextRow id="gbTitle" label="Heading" value={v.gbTitle} onChange={set('gbTitle')} maxLength={90} />
-            <div>
-              <TextRow id="gbEmphasis" label="Highlighted words" hint="Must be copied exactly from the heading, or left empty." value={v.gbEmphasis} onChange={set('gbEmphasis')} maxLength={60} />
-              {errors.gbEmphasis && <p role="alert" className="mt-1 text-sm text-danger">{errors.gbEmphasis}</p>}
-            </div>
             <TextRow id="gbLede" label="Text" rows={4} value={v.gbLede} onChange={set('gbLede')} />
             <div><p className="mb-1.5 text-sm font-medium">Photo of your glass blowing</p><SingleImage value={v.gbImage} onChange={set('gbImage')} folder="homepage" alt="Glass blowing photo" /></div>
           </Card>

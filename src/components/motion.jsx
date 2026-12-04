@@ -49,6 +49,17 @@ export function MaskReveal({ children, className = '', from = 'bottom', delay = 
   );
 }
 
+/** The page's one load entrance: a short fade and rise, played on mount (not on scroll). */
+export function Enter({ children, className = '', delay = 0 }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div className={className} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease, delay }}>
+      {children}
+    </motion.div>
+  );
+}
+
 /** Small entrance used sparingly for text blocks. */
 export function Reveal({ children, className = '', delay = 0, y = 16 }) {
   const reduce = useReducedMotion();

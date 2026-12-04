@@ -7,7 +7,7 @@ import { useAsync } from '../hooks/useAsync.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import ProductCard from '../components/ProductCard.jsx';
 import ProductRow from '../components/ProductRow.jsx';
-import { Button, Icon, PageHeader, SkeletonCard, Todo } from '../components/ui.jsx';
+import { Button, Icon, PageHeader, SkeletonCard } from '../components/ui.jsx';
 
 export default function Products() {
   usePageMeta(`Products | ${siteConfig.name}`, 'Search laboratory glassware and scientific equipment and request a quotation on WhatsApp.');
@@ -37,7 +37,7 @@ export default function Products() {
 
   return (
     <>
-      <PageHeader eyebrow="Catalogue" title="Laboratory glassware and equipment" emphasis="equipment" lede="Add what you need to your Quote Cart, then request prices and availability on WhatsApp.">
+      <PageHeader title="Laboratory glassware and equipment" lede="Add what you need to your Quote Cart, then request prices and availability on WhatsApp.">
         <div role="search" className="relative max-w-xl">
           <label htmlFor="p-search" className="sr-only">Search products</label>
           <Icon as={Search} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mint" />
@@ -81,6 +81,7 @@ export default function Products() {
                 </div>
               </div>
             )}
+            {data && results.length > 0 && <h2 className="sr-only">Product list</h2>}
             {data && results.length > 0 && (view === 'grid' ? (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {results.map((p) => <ProductCard key={p.id} product={p} />)}
@@ -89,7 +90,6 @@ export default function Products() {
               <ul className="divide-y divide-line border-y border-line">{results.map((p) => <ProductRow key={p.id} product={p} />)}</ul>
             ))}
           </section>
-          <p className="mt-14"><Todo>replace sample products with the real product list</Todo></p>
         </div>
       </div>
     </>

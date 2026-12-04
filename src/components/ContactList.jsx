@@ -1,7 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, User } from 'lucide-react';
 import { siteConfig as c } from '../config/siteConfig.js';
 import { waNumber } from '../lib/quote.js';
-import { Icon, Todo } from './ui.jsx';
+import { Icon } from './ui.jsx';
 
 const rows = [
   { icon: User, label: 'Contact person', value: c.contactPerson },
@@ -15,13 +15,13 @@ const rows = [
 export default function ContactList({ dark = false }) {
   return (
     <dl className="space-y-4">
-      {rows.map((r) => (
+      {rows.filter((r) => r.value).map((r) => (
         <div key={r.label} className="flex gap-3">
           <Icon as={r.icon} className={`mt-0.5 shrink-0 ${dark ? 'text-mint' : 'text-accent-stronger'}`} />
           <div>
             <dt className={`text-xs ${dark ? 'text-mint' : 'text-muted'}`}>{r.label}</dt>
             <dd className={`break-words text-sm ${dark ? "text-white" : ""}`}>
-              {!r.value ? <Todo>{r.todo}</Todo> : r.href ? <a className="underline underline-offset-2" href={r.href(r.value)}>{r.value}</a> : r.value}
+              {r.href ? <a className="underline underline-offset-2" href={r.href(r.value)}>{r.value}</a> : r.value}
             </dd>
           </div>
         </div>

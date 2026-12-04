@@ -224,19 +224,16 @@ export function CategoryArt({ id, tone = 'dark', className = '' }) {
 /** Hero studio scene: glassware on a bench under a soft light, deep teal backdrop. */
 export function HeroScene({ className = '' }) {
   const t = themes.dark;
-  const id = uid();
+  // Flat drafting sheet: one ground colour, a faint square grid, a bench line. No light beams or washes.
   return (
     <svg viewBox="0 0 520 640" className={className} role="img" aria-label="Illustration of a laboratory flask, beaker and measuring cylinder on a bench" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stopColor="#0F4C5C" /><stop offset="1" stopColor="#082F39" /></linearGradient>
-        <linearGradient id={`${id}beam`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#CDEFEA" stopOpacity="0.2" /><stop offset="1" stopColor="#CDEFEA" stopOpacity="0" /></linearGradient>
-        <linearGradient id={`${id}bench`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0F4C5C" /><stop offset="1" stopColor="#06242C" /></linearGradient>
-      </defs>
-      <rect width="520" height="640" fill={`url(#${id}bg)`} />
-      <polygon points="330,-10 470,-10 430,520 190,520" fill={`url(#${id}beam)`} />
-      <rect y="500" width="520" height="140" fill={`url(#${id}bench)`} />
+      <rect width="520" height="640" fill="#082F39" />
+      <g opacity="0.08" stroke="#CDEFEA" strokeWidth="1">
+        {Array.from({ length: 13 }, (_, i) => <line key={`v${i}`} x1={i * 40} y1="0" x2={i * 40} y2="500" />)}
+        {Array.from({ length: 13 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 40} x2="520" y2={i * 40} />)}
+      </g>
+      <rect y="500" width="520" height="140" fill="#06242C" />
       <line x1="0" x2="520" y1="500" y2="500" stroke="#CDEFEA" strokeOpacity="0.35" />
-      <g opacity="0.07" stroke="#CDEFEA" strokeWidth="1">{[80, 160, 240, 320, 400, 480].map((x) => <line key={x} x1={x} y1="0" x2={x} y2="500" />)}</g>
       <At x={200} y={135} s={2.1}><Cylinder t={t} /></At>
       <At x={-40} y={160} s={2.1}><Flask t={t} /></At>
       <At x={140} y={257} s={1.5}><Beaker t={t} /></At>

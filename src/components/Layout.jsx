@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ClipboardList, Menu, X } from 'lucide-react';
@@ -19,24 +19,25 @@ const nav = [
 ];
 
 // PLACEHOLDER WORDMARK: replace with the real logo when the client provides one.
+// A solid conical flask with graduation marks cut into it: one colour, no tile, no outline box.
 function Mark({ className = '' }) {
+  const id = `fst-mark-${useId().replace(/:/g, '')}`;
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M12.5 4h7M13.5 4v8L6.8 24.5Q5.5 28 9 28h14q3.5 0 2.2-3.5L18.5 12V4" />
-      <path d="M9.5 21.5Q16 18.5 22.5 21.5" opacity="0.7" />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <mask id={id}>
+        <rect width="32" height="32" fill="#fff" />
+        <path d="M11.5 18.5h4M10 21.5h5.5M8.5 24.5h7" stroke="#000" strokeWidth="1.4" strokeLinecap="round" />
+      </mask>
+      <path mask={`url(#${id})`} fill="currentColor"
+        d="M11.5 2.5h9a.9.9 0 0 1 0 1.8h-.9v7.4l6.9 12.4c1.1 2-.3 4.4-2.6 4.4H8.1c-2.3 0-3.7-2.4-2.6-4.4l6.9-12.4V4.3h-.9a.9.9 0 0 1 0-1.8Z" />
     </svg>
   );
 }
 export function Wordmark({ light = true }) {
   return (
-    <Link to="/" className={`group flex items-center gap-3 ${light ? 'text-white' : 'text-brand'}`} aria-label={`${siteConfig.name}, home`}>
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-sm border transition-colors duration-300 ${light ? 'border-mint/40 text-mint group-hover:bg-mint group-hover:text-brand' : 'border-brand/40 text-brand'}`}>
-        <Mark className="h-6 w-6" />
-      </span>
-      <span className="leading-none">
-        <span className="block font-display text-[1.35rem]">Farooq</span>
-        <span className={`mt-1 block text-[0.625rem] font-semibold uppercase tracking-[0.26em] ${light ? 'text-mint' : 'text-muted'}`}>Scientific Traders</span>
-      </span>
+    <Link to="/" className={`flex items-center gap-2.5 ${light ? 'text-white' : 'text-brand'}`} aria-label={`${siteConfig.name}, home`}>
+      <Mark className={`h-8 w-8 shrink-0 ${light ? 'text-mint' : 'text-brand'}`} />
+      <span className="font-display text-[1.125rem] leading-[1.05] sm:text-[1.3rem] sm:leading-none">Farooq<span className="block sm:inline"> Scientific Traders</span></span>
     </Link>
   );
 }
@@ -99,11 +100,11 @@ export default function Layout() {
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/quote" aria-label={`Quote Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
-              className="relative grid h-11 w-11 place-items-center rounded text-white transition-colors duration-300 hover:bg-white/10">
+              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded px-2.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-white/10">
               <Icon as={ClipboardList} />
+              <span className="hidden lg:inline">Quote Cart</span>
               {count > 0 && (
-                <motion.span key={count} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ duration: 0.25 }}
-                  className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-deep">{count}</motion.span>
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold tabular-nums text-deep max-lg:absolute max-lg:right-0.5 max-lg:top-0.5">{count}</span>
               )}
             </Link>
             <span className="hidden sm:block"><Link to={target} className={buttonClass('primary', '!min-h-[44px]')}>Request a quote<Arrow size={16} /></Link></span>
@@ -120,7 +121,7 @@ export default function Layout() {
                 {mobileLinks.map((n, i) => (
                   <motion.li key={n.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i, duration: 0.4, ease }}>
                     <NavLink to={n.to} end={n.end} className={({ isActive }) => `flex min-h-[52px] items-center justify-between border-b border-mint/10 font-display text-2xl ${isActive ? 'text-mint' : 'text-white'}`}>
-                      {n.label}{n.to === '/quote' && count > 0 && <span className="rounded-full bg-accent px-2 text-xs font-bold text-deep">{count}</span>}
+                      {n.label}{n.to === '/quote' && count > 0 && <span className="rounded-full bg-accent px-2 text-xs font-semibold tabular-nums text-deep">{count}</span>}
                     </NavLink>
                   </motion.li>
                 ))}
@@ -145,7 +146,7 @@ export default function Layout() {
             <Link to={target} className={buttonClass('light', '!min-h-[44px]')}>Request a quote<Arrow size={16} /></Link>
           </div>
           <nav aria-label="Catalogue">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-mint">Catalogue</p>
+            <p className="mb-3 text-sm font-medium text-mint">Catalogue</p>
             <ul>
               {listCategories().map((c) => (
                 <li key={c.id}><Link to={`/products?category=${c.id}`} className="inline-flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">{c.label}</Link></li>
@@ -153,7 +154,7 @@ export default function Layout() {
             </ul>
           </nav>
           <nav aria-label="Company">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-mint">Company</p>
+            <p className="mb-3 text-sm font-medium text-mint">Company</p>
             <ul>
               {[{ to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote Cart' }, { to: '/contact?topic=glass-blowing', label: 'Custom glass blowing' }].map((n) => (
                 <li key={n.to}><Link to={n.to} className="inline-flex min-h-[40px] items-center text-sm text-white/80 transition-colors hover:text-white">{n.label}</Link></li>
@@ -161,7 +162,7 @@ export default function Layout() {
             </ul>
           </nav>
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-mint">Visit and contact</p>
+            <p className="mb-3 text-sm font-medium text-mint">Visit and contact</p>
             <ContactList dark />
           </div>
         </div>

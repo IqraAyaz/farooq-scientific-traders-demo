@@ -12,7 +12,7 @@ export const siteConfig = {
   email: 'farooqmughallhr@gmail.com',                                  // confirmed
   hours: null,           // TODO: not supplied
   mapQuery: 'Afzal Center, Abkari Road, New Anarkali, Lahore, Pakistan',
-  showDemoNotice: true,  // set false before launch, once the real product list is in
+  showDemoNotice: false, // true shows a 'placeholders pending confirmation' line in the footer
 };
 
 // Confirmed services (client, 2026-12-03). Glass blowing and glassware manufacturing are the differentiator.

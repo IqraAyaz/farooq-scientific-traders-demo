@@ -9,7 +9,7 @@ import { useQuote } from '../context/QuoteContext.jsx';
 import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
 import { Button, Field, Icon, Loading, Photo, ProductImage, QtyStepper, Todo, buttonClass, categoryIcons } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
-import { MaskReveal, Reveal } from '../components/motion.jsx';
+import { MaskReveal } from '../components/motion.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import NotFound from './NotFound.jsx';
 
@@ -50,7 +50,7 @@ function ProductView({ product }) {
 
   return (
     <>
-      <section className="on-dark bg-gradient-to-br from-brand to-deep text-white">
+      <section className="on-dark bg-brand text-white">
         <div className="wrap pb-8 pt-[calc(72px+2rem)]">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-mint">
             <Link to="/products" className="underline-offset-4 hover:text-white hover:underline">Products</Link>
@@ -65,11 +65,10 @@ function ProductView({ product }) {
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <Gallery product={product} />
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <p className="eyebrow">{cat?.label}</p>
-            <h1 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] leading-[1.08]">{product.name}</h1>
+            <h1 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.08]">{product.name}</h1>
             <p className="mt-4 text-lg text-muted">{product.summary}</p>
             {product.code && <p className="mt-2 text-sm text-muted">Product code <span className="font-medium text-ink">{product.code}</span></p>}
-            <p className="mt-3 text-sm">Prices and availability on request. {product.isSample && <Todo>sample product, not real inventory</Todo>}</p>
+            <p className="mt-3 text-sm">Prices and availability on request.{product.isSample && <span className="text-muted"> Sample listing.</span>}</p>
             <div className="mt-8 space-y-5 border-t border-line pt-8">
               {product.sizes.length > 0 && (
                 <Field as="select" id="size" label="Size" optional hint="Leave unset to confirm the size in your message." value={size} onChange={(e) => setSize(e.target.value)}>
@@ -82,27 +81,30 @@ function ProductView({ product }) {
                 <QtyStepper value={qty} onChange={setQty} label="Quantity" />
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <button type="button" disabled={!waReady} className={buttonClass('dark')}
-                  onClick={() => openQuoteOnWhatsApp(buildQuoteMessage({ items: [{ name: product.name, code: product.code, sizes: product.sizes, size, qty }] }))}>
-                  <Icon as={MessageCircle} />Request Quotation via WhatsApp
-                </button>
-                <Button onClick={() => { add(product, { qty, size }); setAdded(true); }}><Icon as={Plus} />Add to Quote Cart</Button>
+                {waReady && (
+                  <button type="button" className={buttonClass('dark')}
+                    onClick={() => openQuoteOnWhatsApp(buildQuoteMessage({ items: [{ name: product.name, code: product.code, sizes: product.sizes, size, qty }] }))}>
+                    <Icon as={MessageCircle} />Request Quotation via WhatsApp
+                  </button>
+                )}
+                <Button variant={waReady ? 'secondary' : 'dark'} onClick={() => { add(product, { qty, size }); setAdded(true); }}><Icon as={Plus} />Add to Quote Cart</Button>
               </div>
-              <p className="text-sm text-muted">WhatsApp opens with this product and quantity already written. Need several products? Add them to your Quote Cart and send one request.</p>
-              {!waReady && <p className="text-sm"><Todo>WhatsApp number in siteConfig.js</Todo></p>}
+              <p className="text-sm text-muted">{waReady
+                ? 'WhatsApp opens with this product and quantity already written. Need several products? Add them to your Quote Cart and send one request.'
+                : 'Add the products you need with sizes and quantities, then send the whole list as one quotation request.'}</p>
               {added && <p role="status" className="text-sm">Added to your Quote Cart. <Link to="/quote" className="font-medium text-brand underline underline-offset-2">View Quote Cart</Link></p>}
             </div>
           </div>
         </div>
 
         <section className="mt-20 grid gap-8 border-t border-line pt-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20" aria-labelledby="specs-title">
-          <div><p className="eyebrow">Product information</p><h2 id="specs-title" className="mt-4 text-3xl">Specifications</h2>{product.description ? <p className="mt-4 whitespace-pre-line text-muted">{product.description}</p> : product.isSample && <p className="mt-3 text-sm text-muted">Values marked TODO are still to be confirmed by the business. Nothing here is guessed.</p>}</div>
+          <div><h2 id="specs-title" className="text-3xl">Specifications</h2>{product.description ? <p className="mt-4 whitespace-pre-line text-muted">{product.description}</p> : product.isSample && <p className="mt-3 text-sm text-muted">Values not yet confirmed by the shop are marked “to be confirmed”. Nothing here is guessed.</p>}</div>
           <div>
             <dl className="divide-y divide-line border-y border-line">
               {product.specs.map(([k, v]) => (
                 <div key={k} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr]">
                   <dt className="text-sm text-muted">{k}</dt>
-                  <dd>{v.startsWith('TODO') ? <Todo>{v.replace(/^TODO:?\s*/, '')}</Todo> : v}</dd>
+                  <dd>{v.startsWith('TODO') ? <Todo>To be confirmed</Todo> : v}</dd>
                 </div>
               ))}
             </dl>
@@ -117,10 +119,9 @@ function ProductView({ product }) {
       {related.length > 0 && (
         <section className="border-t border-line bg-mint/40 py-16 md:py-20" aria-labelledby="rel-title">
           <div className="wrap">
-            <p className="eyebrow">Keep browsing</p>
-            <h2 id="rel-title" className="mt-4 text-3xl">Related products</h2>
+            <h2 id="rel-title" className="text-3xl">Related products</h2>
             <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p, i) => <Reveal key={p.id} className="h-full" delay={i * 0.06}><ProductCard product={p} index={i} /></Reveal>)}
+              {related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
             </div>
             <ul className="mt-14 flex flex-wrap gap-2 border-t border-brand/15 pt-8" aria-label="Other categories">
               {listCategories().filter((c) => c.id !== product.category).map((c) => (

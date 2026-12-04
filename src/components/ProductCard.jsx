@@ -33,7 +33,7 @@ export default function ProductCard({ product, tone = 'light' }) {
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-[box-shadow,border-color] duration-300 hover:border-brand/30 hover:shadow-soft">
       <Link to={`/products/${product.id}`} className="relative block" tabIndex={-1} aria-hidden="true">
         <ProductImage product={product} tone={tone} ratio="aspect-[4/3]" />
-        {product.isSample && <span className="absolute left-3 top-3 rounded-sm bg-white/90 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-brand">Sample listing</span>}
+        {product.isSample && <span className="absolute left-3 top-3 rounded-sm bg-white/90 px-2 py-0.5 text-xs font-medium text-brand">Sample listing</span>}
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-medium text-accent-stronger">{cat?.label}</p>

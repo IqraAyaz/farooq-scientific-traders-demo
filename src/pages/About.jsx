@@ -5,17 +5,18 @@ import { listCategories, useCatalog } from '../services/products.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
-import { Arrow, Icon, PageHeader, Photo, Todo, buttonClass } from '../components/ui.jsx';
+import { Arrow, Icon, PageHeader, Photo, buttonClass } from '../components/ui.jsx';
 import { CategoryArt } from '../components/GlassArt.jsx';
-import { DrawLine, MaskReveal, Reveal, SplitText } from '../components/motion.jsx';
+import { Enter } from '../components/motion.jsx';
 
+// Filled in once the business confirms them; a row only shows when it has a value. Never guess.
 const details = [
-  ['Established', 'year in business'],
-  ['Brands and suppliers', 'brands carried'],
-  ['Certifications', 'certifications, if any'],
-  ['Delivery', 'areas and delivery terms'],
-  ['Minimum order', 'minimum order, if any'],
-];
+  ['Established', null],
+  ['Brands and suppliers', null],
+  ['Certifications', null],
+  ['Delivery', null],
+  ['Minimum order', null],
+].filter(([, v]) => v);
 const audiences = sectors;
 const tones = [['bg-deep', 'dark'], ['bg-mint', 'light'], ['bg-brand', 'dark'], ['bg-accent', 'onAccent'], ['bg-mint', 'light']];
 
@@ -27,19 +28,18 @@ export default function About() {
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.mapQuery)}`;
   return (
     <>
-      <PageHeader eyebrow="About" title="Laboratory supplies from New Anarkali, Lahore" emphasis="New Anarkali, Lahore"
+      <PageHeader title="Laboratory supplies from New Anarkali, Lahore"
         lede={`${siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies Quick Fit glassware, laboratory equipment and scientific instruments.`}
         aside={(
-          <MaskReveal eager from="bottom" duration={1.3} delay={0.3} className="aspect-[3/2] overflow-hidden border border-mint/25 bg-deep">
+          <Enter delay={0.1} className="aspect-[3/2] overflow-hidden border border-mint/25 bg-deep">
             <Photo eager src={aboutImage} alt={photos.alt.about}><CategoryArt id="beakers-flasks" tone="dark" className="h-full w-full p-4" /></Photo>
-          </MaskReveal>
+          </Enter>
         )} />
 
       <section className="bg-canvas py-20 md:py-28" aria-labelledby="services-title">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <p className="eyebrow">What we do</p>
-            <SplitText as="h2" inView text="Manufacturers first, suppliers second" emphasis="Manufacturers" emphClass="italic text-accent-stronger" className="h-section mt-4 block" />
+            <h2 className="h-section">Manufacturers first, suppliers second</h2>
             <span id="services-title" className="sr-only">Our services</span>
             <p className="mt-5 max-w-md text-muted">Glassware is made and blown in-house. Everything else a laboratory needs is supplied alongside it, so one order can cover a whole list.</p>
           </div>
@@ -66,7 +66,7 @@ export default function About() {
               return (
                 <li key={c.id}>
                   <Link to={`/products?category=${c.id}`} className="group block h-full overflow-hidden rounded-lg border border-line bg-white transition-[box-shadow,border-color] duration-300 hover:border-brand/30 hover:shadow-soft">
-                    <div className={`aspect-[4/3] ${bg}`}><CategoryArt id={c.id} tone={tone} className="h-full w-full p-4 transition-transform duration-700 ease-out group-hover:scale-105" /></div>
+                    <div className={`aspect-[4/3] ${bg}`}><CategoryArt id={c.id} tone={tone} className="h-full w-full p-4" /></div>
                     <div className="p-4">
                       <h3 className="text-lg leading-snug">{c.label}</h3>
                       <p className="mt-1 text-sm text-muted">{c.blurb}</p>
@@ -82,16 +82,15 @@ export default function About() {
       <section className="on-dark bg-deep py-24 text-white md:py-28" aria-labelledby="serve-title">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
           <div>
-            <p className="eyebrow">Who we serve</p>
-            <SplitText as="h2" inView text="Supplying laboratories across four sectors" emphasis="four sectors" className="h-section mt-4 block text-white" />
+            <h2 className="h-section text-white">Supplying laboratories across four sectors</h2>
             <span id="serve-title" className="sr-only">Who we serve</span>
             <p className="lede mt-5 max-w-md">Search the product list, build a Quote Cart, and request a quotation in one WhatsApp message.</p>
           </div>
           <ul>
-            {audiences.map((a, i) => (
-              <li key={a}><DrawLine className="h-px bg-mint/25" delay={0.05 * i} /><Reveal className="py-5 font-display text-2xl text-white sm:text-3xl">{a}</Reveal></li>
+            {audiences.map((a) => (
+              <li key={a} className="border-t border-mint/25 py-5 font-display text-2xl text-white sm:text-3xl">{a}</li>
             ))}
-            <li><DrawLine className="h-px bg-mint/25" /></li>
+            <li className="border-t border-mint/25" aria-hidden="true" />
           </ul>
         </div>
       </section>
@@ -99,8 +98,7 @@ export default function About() {
       <section className="bg-canvas py-24 md:py-28" aria-labelledby="details-title">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
           <div>
-            <p className="eyebrow">Business details</p>
-            <h2 id="details-title" className="h-section mt-4">Find and contact us</h2>
+            <h2 id="details-title" className="h-section">Find and contact us</h2>
             <div className="mt-8 flex items-start gap-3 rounded-lg bg-mint p-5">
               <Icon as={MapPin} className="mt-0.5 shrink-0 text-brand" />
               <div><address className="not-italic font-medium text-brand">{siteConfig.addressLines.map((l) => <span key={l} className="block">{l}</span>)}</address>
@@ -110,8 +108,8 @@ export default function About() {
           <dl className="divide-y divide-line self-start border-y border-line">
             <div className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">Contact person</dt><dd>{siteConfig.contactPerson}</dd></div>
             <div className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">Email</dt><dd><a href={`mailto:${siteConfig.email}`} className="break-all text-brand underline underline-offset-4">{siteConfig.email}</a></dd></div>
-            {details.map(([k, t]) => (
-              <div key={k} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">{k}</dt><dd><Todo>{t}</Todo></dd></div>
+            {details.map(([k, v]) => (
+              <div key={k} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr]"><dt className="text-sm font-medium">{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
         </div>
@@ -119,7 +117,7 @@ export default function About() {
 
       <section className="bg-mint py-20">
         <div className="wrap flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <h2 className="h-section max-w-xl">Ready to ask about a product?</h2>
+          <h2 className="h-section max-w-xl">Can’t find an item? Ask us</h2>
           <div className="flex flex-wrap gap-3">
             <Link to="/products" className={buttonClass('dark')}>Browse products<Arrow /></Link>
             <Link to="/contact" className={buttonClass('secondary')}>Contact us</Link>

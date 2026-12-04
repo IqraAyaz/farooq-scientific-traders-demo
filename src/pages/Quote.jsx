@@ -5,7 +5,7 @@ import { siteConfig } from '../config/siteConfig.js';
 import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useQuote } from '../context/QuoteContext.jsx';
-import { Arrow, Button, Field, Icon, PageHeader, ProductImage, QtyStepper, Todo, buttonClass } from '../components/ui.jsx';
+import { Arrow, Button, Field, Icon, PageHeader, ProductImage, QtyStepper, buttonClass } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
 
 export default function Quote() {
@@ -24,7 +24,7 @@ export default function Quote() {
 
   if (items.length === 0) {
     return (
-      <PageHeader eyebrow="Quote Cart" title="Your Quote Cart is empty" emphasis="empty" lede="Add the products you need with sizes and quantities, then request a quotation on WhatsApp in one message."
+      <PageHeader title="Your Quote Cart is empty" lede="Add the products you need with sizes and quantities, then request a quotation on WhatsApp in one message."
         aside={<div className="hidden h-56 lg:block"><ProductArt product={{ id: 'test-tubes' }} tone="dark" className="h-full w-full" /></div>}>
         <div className="flex flex-wrap gap-3">
           <Link to="/products" className={buttonClass('primary')}>Browse products<Arrow /></Link>
@@ -36,7 +36,7 @@ export default function Quote() {
 
   return (
     <>
-      <PageHeader eyebrow="Quote Cart" title="Review your Quote Cart" emphasis="Quote Cart"
+      <PageHeader title="Review your Quote Cart"
         lede={`${items.length} ${items.length === 1 ? 'product' : 'products'}. Check sizes and quantities, then request prices and availability on WhatsApp.`} />
       <div className="wrap grid gap-12 py-12 md:py-16 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <ul className="divide-y divide-line border-y border-line" aria-label="Products in your Quote Cart">
@@ -81,18 +81,21 @@ export default function Quote() {
           <form onSubmit={send} className="space-y-5 self-start bg-mint p-7 lg:sticky lg:top-28">
             <div>
               <h2 className="text-2xl">Request a quotation</h2>
-              <p className="mt-2 text-sm text-ink/80">WhatsApp opens with your products and quantities already written, asking for prices and availability. You only need to review and send.</p>
+              <p className="mt-2 text-sm text-ink/80">{waReady
+                ? 'WhatsApp opens with your products and quantities already written, asking for prices and availability. You only need to review and send.'
+                : 'Your products and quantities are sent with the enquiry, asking for prices and availability.'}</p>
             </div>
             <Field id="q-name" label="Your name" optional autoComplete="name" value={form.name} onChange={set('name')} />
             <Field id="q-org" label="Organisation" optional autoComplete="organization" value={form.organisation} onChange={set('organisation')} />
             <Field as="textarea" rows={2} id="q-note" label="Note" optional value={form.note} onChange={set('note')} />
-            <button type="submit" disabled={!waReady} className={buttonClass('dark', 'w-full')}><Icon as={MessageCircle} />Request Quotation via WhatsApp</button>
-            {!waReady && <p className="text-sm"><Todo>WhatsApp number in siteConfig.js</Todo> Use the contact form until it is set.</p>}
+            {waReady
+              ? <button type="submit" className={buttonClass('dark', 'w-full')}><Icon as={MessageCircle} />Request Quotation via WhatsApp</button>
+              : <Link to="/contact?topic=quote" className={buttonClass('dark', 'w-full')}>Send this list as an enquiry<Arrow /></Link>}
             <details className="text-sm">
               <summary className="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-brand underline underline-offset-4">Preview the message</summary>
               <pre className="mt-2 whitespace-pre-wrap rounded border border-brand/15 bg-white p-4 font-sans text-sm text-ink">{message}</pre>
             </details>
-            <Link to="/contact" className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand underline underline-offset-4">Send by contact form instead</Link>
+            {waReady && <Link to="/contact?topic=quote" className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand underline underline-offset-4">Send by contact form instead</Link>}
           </form>
         )}
       </div>
