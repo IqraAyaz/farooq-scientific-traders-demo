@@ -94,18 +94,18 @@ function TrustStrip() {
     i === 3 ? 'lg:border-r-0' : '',
   ].join(' ');
   return (
-    <section aria-label="Why order from us" className="on-dark relative bg-deep text-white">
+    <section aria-label="Why order from us" className="relative border-b border-line bg-white">
       {/* A graduated scale along the top edge, the same mark as a measuring cylinder. */}
       <div aria-hidden="true" className="trust-scale absolute inset-x-0 top-0 h-2.5" />
       <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
         {items.map((it, i) => (
-          <li key={it.text} className={`flex items-start gap-3 border-white/10 py-5 sm:items-center sm:gap-4 sm:py-7 lg:px-6 lg:first:pl-0 lg:last:pr-0 ${cell(i)}`}>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/15 text-mint ring-1 ring-inset ring-accent/50 sm:h-12 sm:w-12">
-              <Icon as={it.icon} size={20} />
+          <li key={it.text} className={`flex items-center gap-2.5 border-line py-3 sm:gap-4 sm:py-7 lg:px-6 lg:first:pl-0 lg:last:pr-0 ${cell(i)}`}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint text-brand ring-1 ring-inset ring-accent/30 sm:h-12 sm:w-12">
+              <Icon as={it.icon} size={16} className="sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold leading-snug text-white sm:text-[15px]"><Ph text={it.text} /></span>
-              <span className="mt-0.5 block text-xs leading-snug text-mint/75"><Ph text={it.sub} /></span>
+              <span className="block text-[13px] font-semibold leading-tight text-ink sm:text-[15px] sm:leading-snug"><Ph text={it.text} /></span>
+              <span className="mt-0.5 hidden text-xs leading-snug text-muted sm:block"><Ph text={it.sub} /></span>
             </span>
           </li>
         ))}

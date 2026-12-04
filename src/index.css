@@ -48,8 +48,8 @@
   /* Trust strip: a ruled scale along the top edge, major ticks every 48px. */
   .trust-scale {
     background:
-      repeating-linear-gradient(90deg, rgba(42,157,143,0.85) 0 1px, transparent 1px 48px) 0 0 / 100% 100% no-repeat,
-      repeating-linear-gradient(90deg, rgba(205,239,234,0.28) 0 1px, transparent 1px 12px) 0 0 / 100% 50% no-repeat,
+      repeating-linear-gradient(90deg, rgba(30,127,116,0.7) 0 1px, transparent 1px 48px) 0 0 / 100% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(15,76,92,0.22) 0 1px, transparent 1px 12px) 0 0 / 100% 50% no-repeat,
       linear-gradient(rgba(42,157,143,0.6), rgba(42,157,143,0.6)) 0 0 / 100% 1px no-repeat;
   }
   /* Category tiles: a cylinder scale on the left edge that fills on hover / keyboard focus. */
