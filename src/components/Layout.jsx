@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ClipboardList, Mail, MapPin, Menu, MessageCircle, Phone, Search, X } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
-import { GLASSWARE_GROUP, glassBlowingHref, navLinks, quickFitHref } from '../config/navigation.js';
+import { categoryHref, navLinks } from '../config/navigation.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import { useCatalog } from '../services/products.js';
 import { useContent } from '../services/content.js';
@@ -78,29 +78,22 @@ function MegaMenu({ id, categories, products, onClose }) {
   return (
     <motion.div id={id} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease }}
       className="absolute inset-x-0 top-full z-50 border-b border-line bg-white shadow-[0_12px_24px_-12px_rgba(8,47,57,0.25)]">
-      <div className="wrap grid grid-cols-3 gap-x-8 gap-y-6 py-7 lg:grid-cols-6">
+      <div className="wrap grid grid-cols-4 gap-x-8 gap-y-6 py-7">
         {categories.map((c) => {
           const items = products.filter((p) => p.category === c.id);
           return (
             <div key={c.id}>
-              <Link to={`/products?category=${c.id}`} onClick={onClose} className="block text-sm font-semibold leading-snug text-brand hover:underline">{c.label}</Link>
+              <Link to={categoryHref(c.id, products)} onClick={onClose} className="block text-sm font-semibold leading-snug text-brand hover:underline">{c.label}</Link>
               <ul className="mt-2 space-y-0.5">
+                {!items.length && <li className="py-1 text-sm leading-snug text-muted">{c.blurb}</li>}
                 {items.slice(0, 5).map((p) => (
                   <li key={p.id}><Link to={`/products/${p.id}`} onClick={onClose} className="block py-1 text-sm leading-snug text-ink/80 transition-colors hover:text-brand hover:underline">{p.name}</Link></li>
                 ))}
-                <li><Link to={`/products?category=${c.id}`} onClick={onClose} className="block py-1 text-sm font-medium text-accent-stronger hover:underline">View all ({items.length})</Link></li>
+                <li><Link to={categoryHref(c.id, products)} onClick={onClose} className="block py-1 text-sm font-medium text-accent-stronger hover:underline">{items.length ? `View all (${items.length})` : 'Send an enquiry'}</Link></li>
               </ul>
             </div>
           );
         })}
-        <div>
-          <p className="text-sm font-semibold leading-snug text-brand">Made and supplied to order</p>
-          <ul className="mt-2 space-y-0.5">
-            <li><Link to={quickFitHref(categories)} onClick={onClose} className="block py-1 text-sm text-ink/80 hover:text-brand hover:underline">Quick Fit glassware</Link></li>
-            <li><Link to={glassBlowingHref} onClick={onClose} className="block py-1 text-sm text-ink/80 hover:text-brand hover:underline">Custom glass blowing</Link></li>
-            <li><Link to="/products" onClick={onClose} className="block py-1 text-sm font-medium text-accent-stronger hover:underline">All products</Link></li>
-          </ul>
-        </div>
       </div>
     </motion.div>
   );
@@ -118,7 +111,7 @@ export default function Layout() {
   const headerRef = useRef(null);
   const megaRef = useRef(null);
   const megaId = 'mega-menu';
-  const links = navLinks(categories);
+  const links = navLinks(products);
   const target = quoteTarget(count);
   const wa = whatsappReady();
 
@@ -235,12 +228,9 @@ export default function Layout() {
                 <p className="pb-1 pt-5 text-xs font-semibold text-muted">Products</p>
                 <ul className="divide-y divide-line border-b border-line">
                   <li><Link to="/products" className="flex min-h-[48px] items-center justify-between font-semibold text-brand">All products<Arrow size={16} /></Link></li>
-                  <li><Link to={`/products?category=${GLASSWARE_GROUP.id}`} className="flex min-h-[48px] items-center text-ink">All glassware</Link></li>
                   {categories.map((c) => (
-                    <li key={c.id}><Link to={`/products?category=${c.id}`} className="flex min-h-[48px] items-center text-ink">{c.label}</Link></li>
+                    <li key={c.id}><Link to={categoryHref(c.id, products)} className="flex min-h-[48px] items-center text-ink">{c.label}</Link></li>
                   ))}
-                  <li><Link to={quickFitHref(categories)} className="flex min-h-[48px] items-center text-ink">Quick Fit glassware</Link></li>
-                  <li><Link to={glassBlowingHref} className="flex min-h-[48px] items-center text-ink">Custom glass blowing</Link></li>
                 </ul>
                 <p className="pb-1 pt-6 text-xs font-semibold text-muted">Company</p>
                 <ul className="divide-y divide-line border-b border-line">
@@ -277,15 +267,14 @@ export default function Layout() {
             <p className="mb-2 text-sm font-medium text-mint">Catalogue</p>
             <ul>
               {categories.map((c) => (
-                <li key={c.id}><Link to={`/products?category=${c.id}`} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">{c.label}</Link></li>
+                <li key={c.id}><Link to={categoryHref(c.id, products)} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">{c.label}</Link></li>
               ))}
-              <li><Link to={quickFitHref(categories)} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">Quick Fit glassware</Link></li>
             </ul>
           </nav>
           <nav aria-label="Company">
             <p className="mb-2 text-sm font-medium text-mint">Company</p>
             <ul>
-              {[{ to: '/about', label: 'About us' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote Cart' }, { to: glassBlowingHref, label: 'Custom glass blowing' }].map((n) => (
+              {[{ to: '/about', label: 'About us' }, { to: '/contact', label: 'Contact' }, { to: '/quote', label: 'Quote Cart' }].map((n) => (
                 <li key={n.to}><Link to={n.to} className="inline-flex min-h-[44px] items-center text-sm text-white/80 transition-colors hover:text-white">{n.label}</Link></li>
               ))}
             </ul>

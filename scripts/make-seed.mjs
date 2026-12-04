@@ -11,7 +11,7 @@ const lines = [
   ...categories.map((c, i) => `insert into public.categories (id, label, blurb, sort) values (${q(c.id)}, ${q(c.label)}, ${q(c.blurb)}, ${i})
   on conflict (id) do update set label = excluded.label, blurb = excluded.blurb, sort = excluded.sort;`),
   '',
-  ...products.map((p, i) => `insert into public.products (id, name, code, category_id, summary, sizes, specs, featured, is_sample, sort) values (${q(p.id)}, ${q(p.name)}, ${q(p.code ?? null)}, ${q(p.category)}, ${q(p.summary)}, ${arr(p.sizes)}, ${q(JSON.stringify(p.specs))}::jsonb, ${['conical-flask', 'burette', 'binocular-microscope'].includes(p.id)}, ${!!p.isSample}, ${i})
+  ...products.map((p, i) => `insert into public.products (id, name, code, category_id, summary, sizes, specs, featured, is_sample, sort) values (${q(p.id)}, ${q(p.name)}, ${q(p.code ?? null)}, ${q(p.category)}, ${q(p.summary)}, ${arr(p.sizes)}, ${q(JSON.stringify(p.specs))}::jsonb, ${['conical-flask', 'burette', 'binocular-microscope', 'analytical-balance'].includes(p.id)}, ${!!p.isSample}, ${i})
   on conflict (id) do nothing;`),
   '',
 ];

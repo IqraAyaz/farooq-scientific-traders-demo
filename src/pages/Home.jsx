@@ -1,12 +1,12 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, FlaskConical, FlaskRound, GraduationCap, Mail,
+  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, FlaskConical, GraduationCap, Mail,
   MessageCircle, Pill, Plus, ReceiptText, School, Send, Truck,
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
 import { buyers, facts, faqs, quoteSteps } from '../config/homepage.js';
-import { glassBlowingHref, quickFitHref } from '../config/navigation.js';
+import { categoryHref, glassBlowingHref } from '../config/navigation.js';
 import { useQuote } from '../context/QuoteContext.jsx';
 import { listProducts, useCatalog } from '../services/products.js';
 import { useAsync } from '../hooks/useAsync.js';
@@ -104,12 +104,11 @@ function TrustStrip() {
 function Categories() {
   const { categories, products } = useCatalog();
   const n = (id) => products.filter((p) => p.category === id).length;
-  const hasQuickFit = categories.some((c) => c.id === 'quick-fit');
-  const tiles = [
-    ...categories.map((c) => ({ key: c.id, to: `/products?category=${c.id}`, label: c.label, icon: categoryIcons[c.id] || FlaskConical, meta: `${n(c.id)} ${n(c.id) === 1 ? 'product' : 'products'}` })),
-    ...(hasQuickFit ? [] : [{ key: 'quick-fit', to: quickFitHref(categories), label: 'Quick Fit glassware', icon: FlaskRound, meta: 'On request' }]),
-    { key: 'glass-blowing', to: glassBlowingHref, label: 'Custom glass blowing', icon: Flame, meta: 'Made to order' },
-  ];
+  // Categories with no products listed yet (Quick Fit, custom glassware) say so and open an enquiry.
+  const tiles = categories.map((c) => ({
+    key: c.id, to: categoryHref(c.id, products), label: c.label, icon: categoryIcons[c.id] || FlaskConical,
+    meta: n(c.id) ? `${n(c.id)} ${n(c.id) === 1 ? 'product' : 'products'}` : c.id === 'custom-glassware' ? 'Made to order' : 'On request',
+  }));
   return (
     <section aria-labelledby="cat-title" className={SECTION}>
       <div className="wrap">
@@ -117,10 +116,10 @@ function Categories() {
           <h2 id="cat-title" className={H2}>Shop by category</h2>
           <Link to="/products" className="group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
         </div>
-        {/* 2 columns on phones, 4 on tablets, one row of 7 on desktop. The last tile spans to close the grid. */}
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {/* 2 columns on phones, one row of 4 from tablets up. */}
+        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {tiles.map((t) => (
-            <li key={t.key} className="last:col-span-2 sm:last:col-span-2 lg:last:col-span-1">
+            <li key={t.key}>
               <Link to={t.to} className="group flex h-full min-h-[7.5rem] flex-col gap-3 rounded-lg border border-line bg-white p-4 transition-[border-color,box-shadow] duration-200 hover:border-brand hover:shadow-soft">
                 <span className="grid h-11 w-11 place-items-center rounded-md bg-mint text-brand transition-colors duration-200 group-hover:bg-brand group-hover:text-white"><Icon as={t.icon} size={22} /></span>
                 <span className="mt-auto">
@@ -136,7 +135,7 @@ function Categories() {
   );
 }
 
-/* ---------------- 4. Who we supply ---------------- */
+/* ---------------- 5. Who we supply ---------------- */
 
 const buyerIcons = { schools: School, universities: GraduationCap, pharma: Pill, industrial: Factory };
 
@@ -164,7 +163,7 @@ function WhoWeSupply() {
   );
 }
 
-/* ---------------- 5. Custom glass blowing ---------------- */
+/* ---------------- 6. Custom glass blowing ---------------- */
 
 function GlassBlowing() {
   const c = useContent('home');
@@ -187,7 +186,7 @@ function GlassBlowing() {
   );
 }
 
-/* ---------------- 6. How a quote works ---------------- */
+/* ---------------- 7. How a quote works ---------------- */
 
 const stepIcons = [ClipboardPlus, Send, ReceiptText];
 
@@ -217,7 +216,7 @@ function HowItWorks() {
   );
 }
 
-/* ---------------- 7. FAQ ---------------- */
+/* ---------------- 8. FAQ ---------------- */
 
 function Faq() {
   return (
@@ -243,7 +242,7 @@ function Faq() {
   );
 }
 
-/* ---------------- 8. Enquiry band ---------------- */
+/* ---------------- 9. Enquiry band ---------------- */
 
 function EnquiryBand() {
   const { count } = useQuote();
@@ -260,21 +259,24 @@ function EnquiryBand() {
   );
 }
 
-/* Featured products: hidden until real products exist. Kept so it can be switched back on (render <Featured /> below). */
-const FEATURED = ['conical-flask', 'burette', 'binocular-microscope'];
-// eslint-disable-next-line no-unused-vars
+/* ---------------- 4. Featured products ---------------- */
+
+// Shown until the owner ticks "Featured on homepage" on products in the admin panel.
+const FEATURED = ['conical-flask', 'burette', 'binocular-microscope', 'analytical-balance'];
+
 function Featured() {
   const { data, loading } = useAsync(listProducts, []);
   const flagged = (data || []).filter((p) => p.featured);
-  const picks = flagged.length ? flagged.slice(0, 6) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
+  const picks = flagged.length ? flagged.slice(0, 4) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
+  if (!loading && !picks.length) return null;
   return (
-    <section className={SECTION} aria-labelledby="feat-title">
+    <section className={`border-t border-line ${SECTION}`} aria-labelledby="feat-title">
       <div className="wrap">
         <div className="flex items-end justify-between gap-4">
           <h2 id="feat-title" className={H2}>Featured products</h2>
-          <Link to="/products" className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
+          <Link to="/products" className="group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
           {loading && FEATURED.map((id) => <SkeletonCard key={id} />)}
           {picks.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
@@ -290,6 +292,7 @@ export default function Home() {
       <Hero />
       <TrustStrip />
       <Categories />
+      <Featured />
       <WhoWeSupply />
       <GlassBlowing />
       <HowItWorks />

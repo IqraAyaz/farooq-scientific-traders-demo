@@ -23,7 +23,7 @@ export const photos = {
   productsBanner: { src: '/images/products-banner.jpg', focus: '72% 50%' },
   glassblowing: '/images/hero-glassblowing.jpg',
   about: null,
-  category: { 'beakers-flasks': null, measuring: null, 'tubes-dishes': null, equipment: null, safety: null },
+  category: { 'laboratory-glassware': null, 'quick-fit': null, equipment: null, 'custom-glassware': null },
   alt: {
     hero: 'Laboratory glassware on a bench: a conical flask, round-bottom flask, beaker, measuring cylinder, test tubes and Petri dishes, with glass being worked in a flame behind',
     glassblowing: 'Custom scientific glassware being worked by a glass blower',

@@ -32,7 +32,7 @@ export default function About() {
         lede={`${siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies Quick Fit glassware, laboratory equipment and scientific instruments.`}
         aside={(
           <Enter delay={0.1} className="aspect-[3/2] overflow-hidden border border-mint/25 bg-deep">
-            <Photo eager src={aboutImage} alt={photos.alt.about}><CategoryArt id="beakers-flasks" tone="dark" className="h-full w-full p-4" /></Photo>
+            <Photo eager src={aboutImage} alt={photos.alt.about}><CategoryArt id="laboratory-glassware" tone="dark" className="h-full w-full p-4" /></Photo>
           </Enter>
         )} />
 

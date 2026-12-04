@@ -156,7 +156,7 @@ export default function ProductEdit() {
             <h2 className="text-xl">Visibility</h2>
             <div className="mt-2 divide-y divide-line">
               <Toggle id="pe-pub" label="Published" hint="Visible on the website." checked={p.published} onChange={set('published')} />
-              <Toggle id="pe-feat" label="Featured on homepage" hint="Shown in Featured products (up to 6)." checked={p.featured} onChange={set('featured')} />
+              <Toggle id="pe-feat" label="Featured on homepage" hint="Shown in Featured products on the homepage (up to 4)." checked={p.featured} onChange={set('featured')} />
               <Toggle id="pe-sample" label="Sample listing" hint="Adds a “Sample listing” badge. Turn off for real stock." checked={p.is_sample} onChange={set('is_sample')} />
             </div>
             <div className="mt-4"><Field id="pe-sort" type="number" label="Sort order" hint="Lower numbers appear first." value={p.sort} onChange={(e) => set('sort')(e.target.value)} /></div>

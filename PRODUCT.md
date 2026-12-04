@@ -65,7 +65,7 @@ This is the website of Farooq Scientific Traders, laboratory glassware manufactu
 ## Evidence on Hand
 
 - There are no real photographs, testimonials, client lists or certifications. Do not fabricate any of them. Photography slots are documented in `public/images/README.md` and fall back to vector illustrations (`src/components/GlassArt.jsx`).
-- There are 12 sample products in 5 categories in `src/data/products.js`, all flagged `isSample`.
+- There are 11 sample products in 4 categories (Laboratory Glassware, Quick Fit Glassware, Laboratory Instruments & Equipment, Custom Glassware Manufacturing) in `src/data/products.js`, all flagged `isSample`.
 
 ## Product Principles
 

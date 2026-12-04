@@ -9,7 +9,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import ProductRow from '../components/ProductRow.jsx';
 import { Button, Icon, PageHeader, SkeletonCard } from '../components/ui.jsx';
 import { photos } from '../data/imagery.js';
-import { GLASSWARE_GROUP } from '../config/navigation.js';
+import { CATEGORY_ALIASES } from '../config/navigation.js';
 
 const SORTS = [
   { id: '', label: 'Recommended' },
@@ -25,9 +25,9 @@ export default function Products() {
   const q = params.get('q') || '';
   useCatalog();
   const categories = listCategories();
-  const catParam = params.get('category');
-  const cat = catParam === GLASSWARE_GROUP.id || categories.some((c) => c.id === catParam) ? catParam : 'all';
-  const inCat = (p) => cat === 'all' || (cat === GLASSWARE_GROUP.id ? GLASSWARE_GROUP.ids.includes(p.category) : p.category === cat);
+  const catParam = CATEGORY_ALIASES[params.get('category')] || params.get('category');
+  const cat = categories.some((c) => c.id === catParam) ? catParam : 'all';
+  const inCat = (p) => cat === 'all' || p.category === cat;
   const sort = SORTS.some((o) => o.id === params.get('sort')) ? params.get('sort') : '';
   const { data, loading, error, retry } = useAsync(listProducts, []);
   const chipsRef = useRef(null);
@@ -81,7 +81,7 @@ export default function Products() {
             {/* Categories: one sideways-scrolling row below 1280px, wrapping on wide screens. The fade hints at more chips. */}
             <div className="relative -mx-5 sm:-mx-8 lg:-mx-12 xl:mx-0">
               <ul ref={chipsRef} className="flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:px-8 lg:px-12 xl:flex-wrap xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden" aria-label="Filter by category">
-                {[{ id: 'all', label: 'All products' }, { id: GLASSWARE_GROUP.id, label: GLASSWARE_GROUP.label }, ...categories].map((c) => (
+                {[{ id: 'all', label: 'All products' }, ...categories].map((c) => (
                   <li key={c.id} className="shrink-0"><button type="button" aria-pressed={cat === c.id} onClick={() => setParam('category', c.id === 'all' ? '' : c.id)} className={chip(cat === c.id)}>{c.label}</button></li>
                 ))}
                 <li aria-hidden="true" className="w-3 shrink-0 xl:hidden" />

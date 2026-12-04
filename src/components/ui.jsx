@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { AlertCircle, ArrowRight, FlaskConical, Glasses, Image as ImageIcon, Loader2, Microscope, Minus, Plus, Ruler, TestTube } from 'lucide-react';
+import { AlertCircle, ArrowRight, Flame, FlaskConical, FlaskRound, Image as ImageIcon, Loader2, Microscope, Minus, Plus } from 'lucide-react';
 import { ProductArt } from './GlassArt.jsx';
 import { Enter } from './motion.jsx';
 
 // One icon family (Lucide), one stroke weight.
 export const Icon = ({ as: C, size = 20, ...p }) => <C size={size} strokeWidth={1.75} aria-hidden="true" {...p} />;
 
-export const categoryIcons = { 'beakers-flasks': FlaskConical, measuring: Ruler, 'tubes-dishes': TestTube, equipment: Microscope, safety: Glasses };
+export const categoryIcons = { 'laboratory-glassware': FlaskConical, 'quick-fit': FlaskRound, equipment: Microscope, 'custom-glassware': Flame };
 
 // Buttons. Primary = Accent Teal with deep-teal text (AA); light = outline for dark backgrounds.
 const variants = {
