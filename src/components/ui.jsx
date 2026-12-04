@@ -84,7 +84,7 @@ export const Loading = ({ label }) => (
 
 export const SkeletonCard = () => (
   <div aria-hidden="true" className="animate-pulse">
-    <div className="aspect-[4/3] rounded-t-lg bg-mint/60" />
+    <div className="aspect-square rounded-t-lg bg-mint/60 sm:aspect-[4/3]" />
     <div className="mt-4 h-3 w-1/3 bg-line" /><div className="mt-3 h-5 w-3/4 bg-line" /><div className="mt-3 h-3 w-full bg-line" />
   </div>
 );
@@ -101,7 +101,7 @@ export function PageHeader({ title, lede, children, aside, image }) {
           <div className="banner-scrim absolute inset-0" />
         </div>
       )}
-      <div className={`wrap pb-10 pt-[calc(72px+2rem)] md:pb-20 md:pt-[calc(72px+4.5rem)] ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
+      <div className={`wrap pb-10 pt-10 md:pb-16 md:pt-14 ${aside ? 'grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]' : ''}`}>
         <Enter className="max-w-3xl">
           <h1 className="h-display text-white">{title}</h1>
           {lede && <p className="lede mt-3 max-w-xl max-sm:!text-base sm:mt-5">{lede}</p>}

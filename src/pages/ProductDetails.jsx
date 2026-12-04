@@ -50,7 +50,7 @@ function ProductView({ product }) {
   return (
     <>
       <section className="on-dark bg-brand text-white">
-        <div className="wrap pb-8 pt-[calc(72px+2rem)]">
+        <div className="wrap py-5">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-mint">
             <Link to="/products" className="underline-offset-4 hover:text-white hover:underline">Products</Link>
             <Icon as={ChevronRight} size={16} />
@@ -119,8 +119,8 @@ function ProductView({ product }) {
         <section className="border-t border-line bg-mint/40 py-16 md:py-20" aria-labelledby="rel-title">
           <div className="wrap">
             <h2 id="rel-title" className="text-3xl">Related products</h2>
-            <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+              {related.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
             <ul className="mt-14 flex flex-wrap gap-2 border-t border-brand/15 pt-8" aria-label="Other categories">
               {listCategories().filter((c) => c.id !== product.category).map((c) => (
@@ -137,8 +137,8 @@ function ProductView({ product }) {
 export default function ProductDetails() {
   const { id } = useParams();
   const { data, loading, error, retry } = useAsync(() => getProduct(id), [id]);
-  if (loading) return <div className="on-dark bg-brand pt-[calc(72px+2rem)] text-white"><div className="wrap pb-16"><Loading label="Loading product…" /></div></div>;
-  if (error) return <div className="wrap py-16 pt-[calc(72px+4rem)]" role="alert"><p className="text-danger">We could not load this product.</p><Button className="mt-4" onClick={retry}>Try again</Button></div>;
+  if (loading) return <div className="on-dark bg-brand pt-8 text-white"><div className="wrap pb-16"><Loading label="Loading product…" /></div></div>;
+  if (error) return <div className="wrap py-16" role="alert"><p className="text-danger">We could not load this product.</p><Button className="mt-4" onClick={retry}>Try again</Button></div>;
   if (!data) return <NotFound message="We could not find that product." />;
   return <ProductView key={data.id} product={data} />;
 }

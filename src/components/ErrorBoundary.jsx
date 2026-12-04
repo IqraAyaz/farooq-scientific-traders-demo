@@ -9,7 +9,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div role="alert" className="wrap py-[calc(72px+4rem)]">
+      <div role="alert" className="wrap py-16">
         <h1 className="text-3xl">Something went wrong on this page</h1>
         <p className="mt-3 max-w-xl text-muted">Please reload the page. If it keeps happening, go back to the homepage and try again.</p>
         <div className="mt-6 flex flex-wrap gap-3">

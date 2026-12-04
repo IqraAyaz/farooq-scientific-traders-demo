@@ -6,13 +6,13 @@ import { photos } from '../data/imagery.js';
 export const contentDefaults = {
   home: {
     heroEyebrow: 'Glassware manufacturers & laboratory suppliers',
-    heroTitle: 'Laboratory glassware, made in-house in Lahore',
+    heroTitle: 'Lab glassware, made in Lahore',
     heroEmphasis: '',
-    heroLede: 'We manufacture and blow scientific glassware, and supply Quick Fit glassware, laboratory equipment and instruments to educational, pharmaceutical, industrial and textile laboratories.',
+    heroLede: 'Equipment for every lab. Send one list, get one quote.',
     heroImage: photos.hero || '',
-    gbTitle: 'Made and blown by our own glass blowers',
+    gbTitle: 'Custom glass blowing',
     gbEmphasis: '',
-    gbLede: 'Most traders only resell. We manufacture laboratory glassware and blow special apparatus ourselves, so items the standard catalogue does not cover can be made to your drawing, sample or description.',
+    gbLede: 'Can’t find it in the catalogue? We blow it to your drawing or sample.',
     gbImage: photos.glassblowing || '',
     aboutImage: photos.about || '',
     notice: '',

@@ -50,16 +50,15 @@ export default function Homepage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-5 p-5 sm:p-6">
           <h2 className="text-xl">Top of the page</h2>
-          <TextRow id="heroEyebrow" label="Business description (shown under the buttons)" value={v.heroEyebrow} onChange={set('heroEyebrow')} maxLength={80} />
-          <TextRow id="heroTitle" label="Main heading" value={v.heroTitle} onChange={set('heroTitle')} maxLength={90} />
-          <TextRow id="heroLede" label="Introduction" rows={3} value={v.heroLede} onChange={set('heroLede')} />
+          <TextRow id="heroTitle" label="Main heading" hint="Keep it short: about 8 words." value={v.heroTitle} onChange={set('heroTitle')} maxLength={60} />
+          <TextRow id="heroLede" label="One line under the heading" hint="About 15 words." rows={2} value={v.heroLede} onChange={set('heroLede')} maxLength={120} />
           <div><p className="mb-1.5 text-sm font-medium">Photo</p><SingleImage value={v.heroImage} onChange={set('heroImage')} folder="homepage" alt="Homepage photo" /></div>
         </Card>
         <div className="space-y-6">
           <Card className="space-y-5 p-5 sm:p-6">
             <h2 className="text-xl">Glass blowing section</h2>
             <TextRow id="gbTitle" label="Heading" value={v.gbTitle} onChange={set('gbTitle')} maxLength={90} />
-            <TextRow id="gbLede" label="Text" rows={4} value={v.gbLede} onChange={set('gbLede')} />
+            <TextRow id="gbLede" label="One sentence" rows={2} value={v.gbLede} onChange={set('gbLede')} maxLength={140} />
             <div><p className="mb-1.5 text-sm font-medium">Photo of your glass blowing</p><SingleImage value={v.gbImage} onChange={set('gbImage')} folder="homepage" alt="Glass blowing photo" /></div>
           </Card>
           <Card className="space-y-5 p-5 sm:p-6">

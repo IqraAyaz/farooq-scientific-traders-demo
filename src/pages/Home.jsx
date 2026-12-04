@@ -1,141 +1,97 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Pause, Play } from 'lucide-react';
-import { sectors, services, siteConfig } from '../config/siteConfig.js';
+import {
+  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, FlaskConical, FlaskRound, GraduationCap, Mail,
+  MessageCircle, Pill, Plus, ReceiptText, School, Send, Truck,
+} from 'lucide-react';
+import { siteConfig } from '../config/siteConfig.js';
+import { buyers, facts, faqs, quoteSteps } from '../config/homepage.js';
+import { glassBlowingHref, quickFitHref } from '../config/navigation.js';
 import { useQuote } from '../context/QuoteContext.jsx';
-import { listCategories, listProducts, useCatalog } from '../services/products.js';
+import { listProducts, useCatalog } from '../services/products.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { quoteTarget } from '../lib/quote.js';
+import { quoteTarget, whatsappReady } from '../lib/quote.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
-import { Arrow, Icon, Photo, SkeletonCard, buttonClass } from '../components/ui.jsx';
+import { Arrow, Icon, Photo, SkeletonCard, buttonClass, categoryIcons } from '../components/ui.jsx';
 import { Enter } from '../components/motion.jsx';
-import { HeroScene } from '../components/GlassArt.jsx';
-import CategoryTile from '../components/CategoryTile.jsx';
+import { SearchBox } from '../components/Layout.jsx';
+import HeroSlider from '../components/HeroSlider.jsx';
 import ProductCard from '../components/ProductCard.jsx';
-import GlassBlowing from '../components/GlassBlowing.jsx';
 
-const FEATURED = ['conical-flask', 'burette', 'binocular-microscope'];
+// One heading size for every homepage section, so the page reads as one system.
+const H2 = 'font-display text-[1.75rem] leading-tight text-brand md:text-[2.25rem]';
+const SECTION = 'py-12 md:py-16';
 
-// Confirmed services (siteConfig.services), each with a short qualifier. In-house work comes first.
-const serviceShort = {
-  'glassware-manufacturing': 'Made in-house',
-  'glass-blowing': 'Blown to requirement',
-  'quick-fit': 'Ground-joint apparatus',
-  equipment: 'Instruments and apparatus',
-  'general-order': 'Whole lists, one supplier',
-};
+/** Text with [bracketed placeholders] highlighted, so unconfirmed facts are easy to find and replace. */
+function Ph({ text }) {
+  return text.split(/(\[[^\]]+\])/g).map((part, i) =>
+    part.startsWith('[')
+      ? <mark key={i} className="rounded-sm bg-mint px-1 text-brand ring-1 ring-inset ring-accent/40">{part}</mark>
+      : <Fragment key={i}>{part}</Fragment>);
+}
 
-// How the Quote Cart works, in the order a buyer does it. The numbers are a real sequence.
-const steps = [
-  ['Find each item', 'Search or browse the catalogue and choose the size you need.'],
-  ['Add it to your Quote Cart', 'Set a quantity for each item. The cart keeps your list on this device until you send it.'],
-  ['Send the list', 'Every item, size and quantity is written out for you. Check it and send it as one request.'],
-  ['Get prices and availability', 'The shop replies with prices and availability for the whole list.'],
-];
+/* ---------------- 1. Hero ---------------- */
 
-const SLIDE_MS = 5000;
-
-/** Hero slideshow: photos crossfade behind the text every few seconds. The pause button stops it;
- *  for visitors who ask for reduced motion the photos swap without the fade. */
 function useHeroSlides(customImage) {
   const [failed, setFailed] = useState(() => new Set());
   const base = photos.heroSlides || [];
   const all = customImage && !base.some((s) => s.src === customImage)
-    ? [{ src: customImage, focus: '72% 50%', alt: photos.alt.hero }, ...base]
+    ? [{ label: 'Our work', src: customImage, focus: '72% 50%', alt: photos.alt.hero }, ...base]
     : base;
-  const slides = all.filter((s) => !failed.has(s.src));
-  const markFailed = (src) => setFailed((f) => new Set(f).add(src));
-  return { slides, markFailed };
+  return { slides: all.filter((s) => !failed.has(s.src)), markFailed: (src) => setFailed((f) => new Set(f).add(src)) };
 }
 
 function Hero() {
   const { count } = useQuote();
   const c = useContent('home');
   const { slides, markFailed } = useHeroSlides(c.heroImage);
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const fullBleed = slides.length > 0;
-  const active = slides.length ? index % slides.length : 0;
-  const auto = slides.length > 1 && !paused;
-
-  useEffect(() => {
-    if (!auto) return undefined;
-    const t = setInterval(() => { if (!document.hidden) setIndex((i) => (i + 1) % slides.length); }, SLIDE_MS);
-    return () => clearInterval(t);
-  }, [auto, active, slides.length]);
-
+  const hasPhotos = slides.length > 0;
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-brand text-white" aria-label="Introduction"
-      >
-      {fullBleed && (
-        // Phones: the photos form a band under the header with the text below on solid teal.
-        // Wide screens: the photos fill the hero and a brand-teal scrim keeps the text side calm.
-        <div className="absolute inset-x-0 top-0 -z-10 h-[min(calc(72px+56vw),calc(72px+22rem))] lg:inset-0 lg:h-auto">
-          {slides.map((s, i) => (
-            <img key={s.src} src={s.src} alt={i === active ? s.alt : ''} aria-hidden={i === active ? undefined : true}
-              loading={i === 0 ? 'eager' : 'lazy'} decoding="async" onError={() => markFailed(s.src)}
-              style={{ '--focus': s.focus, '--focus-m': s.mobileFocus || '50% 50%' }}
-              className={`absolute inset-0 h-full w-full object-cover object-[var(--focus-m)] transition-opacity duration-1000 ease-out lg:object-[var(--focus)] ${i === active ? 'opacity-100' : 'opacity-0'}`} />
-          ))}
-          <div className="hero-scrim absolute inset-0" />
-        </div>
+    <section className="on-dark relative isolate bg-brand text-white" aria-labelledby="hero-title">
+      {hasPhotos && (
+        // Phones and tablets: the photos are a band above the text. Desktop: they fill the hero behind a brand-teal scrim.
+        <HeroSlider slides={slides} onFail={markFailed}
+          className="h-[min(58vw,24rem)] lg:absolute lg:inset-0 lg:-z-10 lg:h-auto"
+          overlay={<div className="hero-scrim pointer-events-none absolute inset-0" />}
+          controlsClassName="bottom-1 right-2 sm:right-5 lg:bottom-5 lg:right-8 xl:right-12" />
       )}
-      {slides.length > 1 && (
-        <div className="absolute right-3 top-[calc(min(calc(72px+56vw),calc(72px+22rem))-3rem)] z-10 flex items-center lg:bottom-8 lg:right-8 lg:top-auto xl:right-12">
-          {slides.map((s, i) => (
-            <button key={s.src} type="button" aria-label={`Show photo ${i + 1} of ${slides.length}`} aria-pressed={i === active}
-              onClick={() => setIndex(i)} className="group/dot grid h-11 w-8 place-items-center">
-              <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-6 bg-white' : 'w-1.5 bg-white/55 group-hover/dot:bg-white/80'}`} />
-            </button>
-          ))}
-          {(
-            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-              className="grid h-11 w-11 place-items-center rounded text-white/85 transition-colors hover:text-white">
-              <Icon as={paused ? Play : Pause} size={16} />
-            </button>
-          )}
-        </div>
-      )}
-      <div className={`wrap grid items-center gap-12 pb-12 md:pb-20 lg:min-h-[min(100svh,820px)] lg:pb-24 ${fullBleed
-        ? 'pt-[calc(min(calc(72px+56vw),calc(72px+22rem))+1.75rem)] lg:pt-[calc(72px+4rem)]'
-        : 'pt-[calc(72px+2.5rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-16'}`}
-        >
-        <Enter className="max-w-2xl">
-          <h1 className="font-display text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.04] text-white">{c.heroTitle}</h1>
-          <p className="lede mt-4 max-w-xl !text-base sm:mt-6 sm:!text-lg">{c.heroLede}</p>
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
-            <Link to="/products" className={buttonClass('primary', '!px-4 sm:!px-6')}>Browse products<span className="hidden sm:inline-flex"><Arrow /></span></Link>
-            <Link to={quoteTarget(count)} className={buttonClass('light', '!px-4 sm:!px-6')}>Request a quote</Link>
-          </div>
-          <div className="mt-10 hidden border-t border-mint/20 pt-5 text-sm md:block">
-            {c.heroEyebrow && <p className="font-medium text-white">{c.heroEyebrow}</p>}
-            <p className="mt-1 flex items-start gap-2 text-mint/90"><Icon as={MapPin} size={18} className="mt-0.5 shrink-0" />{siteConfig.addressLines[0]}, {siteConfig.addressLines[1]}, Lahore</p>
+      {/* The text layer covers the photos on desktop: it lets clicks through so the slide controls stay usable. */}
+      <div className="wrap py-8 sm:py-10 lg:pointer-events-none lg:flex lg:min-h-[min(calc(100svh-9.75rem),40rem)] lg:items-center lg:py-16">
+        <Enter className="max-w-xl lg:pointer-events-auto">
+          <h1 id="hero-title" className="font-display text-[clamp(2.25rem,5vw,4rem)] leading-[1.04] text-white">{c.heroTitle}</h1>
+          <p className="mt-3 text-lg text-mint/90 sm:mt-4 sm:text-xl">{c.heroLede}</p>
+          {/* Phones already have the search under the logo; the hero search is for wide screens. */}
+          <SearchBox id="hero-search" size="lg" onDark className="mt-8 hidden lg:flex" />
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap lg:mt-5">
+            <Link to="/products" className={buttonClass('primary', 'whitespace-nowrap !px-3 sm:!px-6')}>Browse products<span className="hidden sm:inline-flex"><Arrow /></span></Link>
+            <Link to={quoteTarget(count)} className={buttonClass('light', 'whitespace-nowrap !px-3 sm:!px-6')}>Request a quote</Link>
           </div>
         </Enter>
-
-        {!fullBleed && (
-          <Enter delay={0.1} className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-deep">
-              <HeroScene className="h-full w-full" />
-            </div>
-          </Enter>
-        )}
       </div>
-      <div className="ticks" aria-hidden="true" />
     </section>
   );
 }
 
-function TrustBand() {
+/* ---------------- 2. Trust strip ---------------- */
+
+function TrustStrip() {
+  const wa = whatsappReady();
+  const items = [
+    { icon: Flame, text: 'Made in‑house' }, // non-breaking hyphen: never splits as "in- / house"
+    { icon: Truck, text: `Fast delivery ${facts.deliveryTime}` },
+    { icon: ClipboardList, text: 'One quote for whole lists' },
+    // "WhatsApp support" is only claimed once a WhatsApp number is set; until then, the true alternative.
+    wa ? { icon: MessageCircle, text: 'WhatsApp support' } : { icon: Mail, text: 'Quotes by email' },
+  ];
   return (
-    <section aria-label="Our services" className="bg-mint">
-      <ul className="wrap grid grid-cols-2 lg:grid-cols-5">
-        {services.map((s, i) => (
-          <li key={s.id} className={`border-brand/15 py-5 pr-4 lg:border-l lg:px-5 lg:py-6 lg:first:border-l-0 lg:first:pl-0 ${i === 4 ? 'col-span-2 lg:col-span-1' : ''}`}>
-            <p className="font-display text-lg leading-tight text-brand">{s.id === 'equipment' ? 'Laboratory equipment' : s.title}</p>
-            <p className="mt-1 text-sm text-ink/80">{serviceShort[s.id]}</p>
+    <section aria-label="Why order from us" className="border-b border-line bg-white">
+      <ul className="wrap grid grid-cols-2 gap-x-4 gap-y-4 py-5 md:grid-cols-4 md:py-6">
+        {items.map((it) => (
+          <li key={it.text} className="flex items-center gap-2.5 sm:gap-3">
+            <span className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-full bg-mint text-brand"><Icon as={it.icon} size={20} /></span>
+            <span className="text-sm font-semibold leading-snug text-ink sm:text-[15px]"><Ph text={it.text} /></span>
           </li>
         ))}
       </ul>
@@ -143,97 +99,116 @@ function TrustBand() {
   );
 }
 
+/* ---------------- 3. Categories ---------------- */
+
 function Categories() {
-  useCatalog();
-  const cats = listCategories();
-  const layout = [
-    { tone: 'deep', place: 'lg:col-span-7', min: 'min-h-[23rem] lg:min-h-[24rem]' },
-    { tone: 'mint', place: 'lg:col-span-5', min: 'min-h-[23rem] lg:min-h-[24rem]' },
-    { tone: 'mint', place: 'lg:col-span-5', min: 'min-h-[23rem] lg:min-h-[24rem]' },
-    { tone: 'brand', place: 'lg:col-span-7', min: 'min-h-[23rem] lg:min-h-[24rem]' },
-    { tone: 'mint', place: 'lg:col-span-12', min: 'min-h-[23rem] lg:min-h-[16rem]', wide: true },
+  const { categories, products } = useCatalog();
+  const n = (id) => products.filter((p) => p.category === id).length;
+  const hasQuickFit = categories.some((c) => c.id === 'quick-fit');
+  const tiles = [
+    ...categories.map((c) => ({ key: c.id, to: `/products?category=${c.id}`, label: c.label, icon: categoryIcons[c.id] || FlaskConical, meta: `${n(c.id)} ${n(c.id) === 1 ? 'product' : 'products'}` })),
+    ...(hasQuickFit ? [] : [{ key: 'quick-fit', to: quickFitHref(categories), label: 'Quick Fit glassware', icon: FlaskRound, meta: 'On request' }]),
+    { key: 'glass-blowing', to: glassBlowingHref, label: 'Custom glass blowing', icon: Flame, meta: 'Made to order' },
   ];
   return (
-    <section className="bg-canvas py-20 md:py-28" aria-labelledby="cat-title">
+    <section aria-labelledby="cat-title" className={SECTION}>
       <div className="wrap">
-        <div className="mb-10 grid gap-4 md:mb-12 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-6">
-          <h2 id="cat-title" className="h-section">Browse by category</h2>
-          <p className="lede max-w-md md:justify-self-end">Start from a category, or <Link to="/products" className="text-brand underline underline-offset-4">search the full catalogue</Link> if you know the item name.</p>
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="cat-title" className={H2}>Shop by category</h2>
+          <Link to="/products" className="group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
         </div>
-        <div className="grid gap-4 lg:grid-cols-12">
-          {cats.map((c, i) => {
-            const l = layout[i % layout.length];
-            return <div key={c.id} className={l.place}><CategoryTile category={c} tone={l.tone} wide={l.wide} className={`h-full w-full ${l.min}`} /></div>;
-          })}
-        </div>
+        {/* 2 columns on phones, 4 on tablets, one row of 7 on desktop. The last tile spans to close the grid. */}
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {tiles.map((t) => (
+            <li key={t.key} className="last:col-span-2 sm:last:col-span-2 lg:last:col-span-1">
+              <Link to={t.to} className="group flex h-full min-h-[7.5rem] flex-col gap-3 rounded-lg border border-line bg-white p-4 transition-[border-color,box-shadow] duration-200 hover:border-brand hover:shadow-soft">
+                <span className="grid h-11 w-11 place-items-center rounded-md bg-mint text-brand transition-colors duration-200 group-hover:bg-brand group-hover:text-white"><Icon as={t.icon} size={22} /></span>
+                <span className="mt-auto">
+                  <span className="block text-[15px] font-semibold leading-snug text-ink">{t.label}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{t.meta}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-function Featured() {
-  const { data, loading } = useAsync(listProducts, []);
-  const flagged = (data || []).filter((p) => p.featured);
-  const picks = flagged.length ? flagged.slice(0, 6) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
+/* ---------------- 4. Who we supply ---------------- */
+
+const buyerIcons = { schools: School, universities: GraduationCap, pharma: Pill, industrial: Factory };
+
+function WhoWeSupply() {
+  const { count } = useQuote();
   return (
-    <section className="border-t border-line bg-canvas py-16 md:py-24" aria-labelledby="feat-title">
+    <section aria-labelledby="who-title" className={`border-y border-line bg-white ${SECTION}`}>
       <div className="wrap">
-        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">
-          <div>
-            <h2 id="feat-title" className="h-section">Featured products</h2>
-            <p className="mt-3 max-w-lg text-sm text-muted">Sample listings while the full product list is prepared. Prices and availability on request.</p>
-          </div>
-          <Link to="/products" className={buttonClass('secondary', 'self-start')}>View all products<Arrow size={16} /></Link>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {loading && FEATURED.map((id) => <SkeletonCard key={id} />)}
-          {picks.map((p) => <ProductCard key={p.id} product={p} tone="light" />)}
-        </div>
+        <h2 id="who-title" className={H2}>Who we supply</h2>
+        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {buyers.map((b) => (
+            <li key={b.id} className="rounded-lg bg-canvas p-4 sm:p-5">
+              <Icon as={buyerIcons[b.id]} size={24} className="text-accent-stronger" />
+              <p className="mt-3 text-[15px] font-semibold leading-snug text-ink">{b.label}</p>
+              <p className="mt-1 text-sm text-muted">{b.line}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-sm text-muted">
+          Ordering for an institution?{' '}
+          <Link to={quoteTarget(count)} className="group inline-flex items-center gap-1 font-semibold text-brand hover:underline">Request a quote<Arrow size={14} /></Link>
+        </p>
       </div>
     </section>
   );
 }
 
-function AboutBlock() {
+/* ---------------- 5. Custom glass blowing ---------------- */
+
+function GlassBlowing() {
   const c = useContent('home');
   return (
-    <section className="bg-mint/50 py-20 md:py-28" aria-labelledby="about-title">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-24">
-        <div>
-          <h2 id="about-title" className="h-section">A laboratory supplier in New Anarkali, Lahore</h2>
-          <p className="mt-6 max-w-xl text-lg">{siteConfig.name} manufactures laboratory glassware, blows custom glass apparatus, and supplies Quick Fit glassware, laboratory equipment and scientific instruments.</p>
-          <Link to="/about" className={buttonClass('dark', 'mt-8')}>More about us<Arrow /></Link>
+    <section aria-labelledby="gb-title" className="on-dark bg-deep text-white">
+      <div className={`wrap grid items-center gap-8 lg:grid-cols-2 lg:gap-14 ${SECTION}`}>
+        <div className="aspect-[16/10] overflow-hidden rounded-lg bg-brand lg:order-last">
+          {/* Photo slot: set "Photo of your glass blowing" in the admin panel, or photos.glassblowing in data/imagery.js. */}
+          <Photo src={c.gbImage} alt={photos.alt.glassblowing} className="object-[78%_45%]">
+            <div className="grid h-full place-items-center text-mint/60"><Icon as={Flame} size={48} /></div>
+          </Photo>
         </div>
-        <div className="lg:order-first">
-          {c.aboutImage ? (
-            <div className="aspect-[4/3] overflow-hidden bg-mint"><Photo src={c.aboutImage} alt={photos.alt.about} /></div>
-          ) : (
-            <div className="border border-brand/15 bg-white p-6 sm:p-8">
-              <p className="text-sm font-medium text-muted">Supplying</p>
-              <ul className="mt-3 divide-y divide-line">
-                {sectors.map((s) => <li key={s} className="py-3 font-display text-xl text-brand sm:text-2xl">{s}</li>)}
-              </ul>
-            </div>
-          )}
+        <div>
+          <h2 id="gb-title" className={`${H2} !text-white`}>{c.gbTitle}</h2>
+          <p className="mt-3 max-w-md text-lg text-mint/90">{c.gbLede}</p>
+          <Link to={glassBlowingHref} className={buttonClass('primary', 'mt-6')}>Send your drawing<Arrow /></Link>
         </div>
       </div>
     </section>
   );
 }
+
+/* ---------------- 6. How a quote works ---------------- */
+
+const stepIcons = [ClipboardPlus, Send, ReceiptText];
 
 function HowItWorks() {
   return (
-    <section className="bg-canvas py-20 md:py-28" aria-labelledby="how-title">
-      <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="how-title" className="h-section">How a quotation works</h2>
-          <p className="mt-4 max-w-md text-muted">Built for requisition lists: send everything you need in one request instead of item by item.</p>
-        </div>
-        <ol className="border-t border-brand/20">
-          {steps.map(([t, d], i) => (
-            <li key={t} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-brand/20 py-7 sm:grid-cols-[4.5rem_1fr]">
-              <span className="font-display text-2xl leading-tight tabular-nums text-accent-stronger sm:text-3xl" aria-hidden="true">{i + 1}</span>
-              <div><h3 className="text-2xl">{t}</h3><p className="mt-2 max-w-xl text-muted">{d}</p></div>
+    <section aria-labelledby="how-title" className={SECTION}>
+      <div className="wrap">
+        <h2 id="how-title" className={H2}>How a quote works</h2>
+        <ol className="mt-6 grid gap-3 md:grid-cols-3 md:gap-0">
+          {quoteSteps.map((s, i) => (
+            <li key={s} className="relative flex items-center gap-4 rounded-lg border border-line bg-white p-4 md:rounded-none md:border-y md:border-l md:border-r-0 md:p-6 md:first:rounded-l-lg md:last:rounded-r-lg md:last:border-r">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white"><Icon as={stepIcons[i]} size={22} /></span>
+              <span>
+                <span className="block text-xs font-semibold tabular-nums text-accent-stronger">Step {i + 1}</span>
+                <span className="block text-base font-semibold leading-snug text-ink md:text-lg">{s}</span>
+              </span>
+              {i < quoteSteps.length - 1 && (
+                <span aria-hidden="true" className="absolute -right-3.5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-line bg-canvas text-brand md:grid">
+                  <ArrowRight size={14} strokeWidth={2} />
+                </span>
+              )}
             </li>
           ))}
         </ol>
@@ -242,18 +217,66 @@ function HowItWorks() {
   );
 }
 
-function EnquiryCta() {
+/* ---------------- 7. FAQ ---------------- */
+
+function Faq() {
+  return (
+    <section aria-labelledby="faq-title" className={`border-t border-line bg-white ${SECTION}`}>
+      <div className="wrap grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div>
+          <h2 id="faq-title" className={H2}>Questions</h2>
+          <p className="mt-2 text-muted">Something else? <Link to="/contact" className="font-semibold text-brand underline-offset-4 hover:underline">Ask us</Link></p>
+        </div>
+        <div className="divide-y divide-line border-y border-line">
+          {faqs.map((f) => (
+            <details key={f.q} className="group">
+              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <Icon as={Plus} size={20} className="shrink-0 text-brand transition-transform duration-200 group-open:rotate-45" />
+              </summary>
+              <p className="max-w-2xl pb-5 pr-8 text-muted"><Ph text={f.a} /></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 8. Enquiry band ---------------- */
+
+function EnquiryBand() {
   const { count } = useQuote();
   return (
-    <section className="bg-mint py-20 md:py-24" aria-labelledby="cta-title">
-      <div className="wrap grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div>
-          <h2 id="cta-title" className="h-section max-w-2xl">Can’t find the item you need?</h2>
-          <p className="mt-5 max-w-xl text-lg text-ink/80">Describe it in a message, with the size and quantity if you know them. Special glassware can be blown to your drawing or sample.</p>
+    <section aria-label="Enquiry" className="bg-mint">
+      <div className="wrap flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-display text-2xl leading-tight text-brand">Can’t find the item you need?</p>
+        <div className="grid grid-cols-2 gap-3 sm:flex">
+          <Link to="/contact" className={buttonClass('dark', '!px-4 sm:!px-6')}>Send an enquiry</Link>
+          <Link to={quoteTarget(count)} className={buttonClass('secondary', '!px-4 sm:!px-6')}>Request a quote</Link>
         </div>
-        <div className="flex flex-wrap gap-3 lg:justify-end">
-          <Link to="/contact" className={buttonClass('dark')}>Send an enquiry<Arrow /></Link>
-          <Link to={quoteTarget(count)} className={buttonClass('secondary')}>Request a quote</Link>
+      </div>
+    </section>
+  );
+}
+
+/* Featured products: hidden until real products exist. Kept so it can be switched back on (render <Featured /> below). */
+const FEATURED = ['conical-flask', 'burette', 'binocular-microscope'];
+// eslint-disable-next-line no-unused-vars
+function Featured() {
+  const { data, loading } = useAsync(listProducts, []);
+  const flagged = (data || []).filter((p) => p.featured);
+  const picks = flagged.length ? flagged.slice(0, 6) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
+  return (
+    <section className={SECTION} aria-labelledby="feat-title">
+      <div className="wrap">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="feat-title" className={H2}>Featured products</h2>
+          <Link to="/products" className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+          {loading && FEATURED.map((id) => <SkeletonCard key={id} />)}
+          {picks.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </div>
     </section>
@@ -265,13 +288,13 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <TrustBand />
+      <TrustStrip />
       <Categories />
-      <Featured />
-      <AboutBlock />
+      <WhoWeSupply />
       <GlassBlowing />
       <HowItWorks />
-      <EnquiryCta />
+      <Faq />
+      <EnquiryBand />
     </>
   );
 }

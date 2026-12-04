@@ -13,6 +13,7 @@ import { Button, Field, Icon, PageHeader, buttonClass } from '../components/ui.j
 const topics = {
   quote: 'I would like a quotation for: ',
   'glass-blowing': 'I would like to discuss a custom glass-blowing requirement: ',
+  'quick-fit': 'I would like a quotation for Quick Fit glassware: ',
 };
 const empty = { name: '', organisation: '', email: '', phone: '', message: '' };
 
@@ -22,7 +23,9 @@ function validate(v, prefix) {
   if (!v.email.trim()) e.email = 'Enter your email address.';
   else if (!isEmail(v.email)) e.email = 'Enter a valid email address, like name@example.com.';
   if (v.phone.trim() && !isPhone(v.phone)) e.phone = 'Enter a valid phone number, or leave it blank.';
-  if (v.message.trim().length < Math.max(10, prefix.length + 5)) e.message = 'Tell us what you need (at least 10 characters).';
+  // Count only what the visitor wrote, not the pre-filled opening line from a quote or glass-blowing link.
+  const own = prefix && v.message.startsWith(prefix) ? v.message.slice(prefix.length) : v.message;
+  if (own.trim().length < 10) e.message = 'Tell us what you need (at least 10 characters).';
   return e;
 }
 

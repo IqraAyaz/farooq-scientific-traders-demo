@@ -23,8 +23,8 @@
   .h-section { @apply font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08]; }
   .lede { @apply text-lg text-muted; }
   /* Brand-teal scrim over the full-bleed hero photo: solid behind the text, clear over the glassware. */
-  /* Phones: the photo is a band under the header; darken its top for the header and fade its foot into the teal. */
-  .hero-scrim { background: linear-gradient(180deg, rgba(8, 47, 57, 0.7) 0, rgba(8, 47, 57, 0) 34%, rgba(15, 76, 92, 0) 72%, #0F4C5C 100%); }
+  /* Phones: the photo is a band above the text; only its foot fades into the teal so the slide controls stay readable. */
+  .hero-scrim { background: linear-gradient(180deg, rgba(8, 47, 57, 0) 52%, rgba(8, 47, 57, 0.75) 100%); }
   @media (min-width: 1024px) {
     .hero-scrim {
       background:
@@ -38,6 +38,27 @@
     .banner-scrim { background: linear-gradient(90deg, #0F4C5C 0%, rgba(15, 76, 92, 0.92) 34%, rgba(15, 76, 92, 0.45) 62%, rgba(15, 76, 92, 0.1) 100%); }
   }
   .on-dark .lede { @apply text-mint/90; }
+  /* Hero slide progress: a short graduated scale (like the side of a measuring cylinder) that fills with mint. */
+  .slide-scale {
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.75) 0 1px, transparent 1px 25%) 0 100% / 100% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0 1px, transparent 1px 12.5%) 0 100% / 100% 55% no-repeat,
+      linear-gradient(rgba(255,255,255,0.45), rgba(255,255,255,0.45)) 0 100% / 100% 1px no-repeat;
+  }
+  .slide-fill { transform-origin: left; animation: slide-fill var(--slide-ms, 5500ms) linear forwards; mix-blend-mode: normal; opacity: 0.9; }
+  @keyframes slide-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  /* Hero slide change: the next photo fills each column from the bottom, like liquid rising in a cylinder. */
+  .fill-col { animation: fill-col var(--rise, 1s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both; }
+  @keyframes fill-col {
+    from { clip-path: inset(100% var(--r) 0 var(--l)); }
+    to { clip-path: inset(0% var(--r) 0 var(--l)); }
+  }
+  .fill-meniscus { animation: fill-meniscus var(--rise, 1s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both; }
+  @keyframes fill-meniscus {
+    0% { top: 100%; opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 0%; opacity: 0; }
+  }
   /* graduated-scale strip: a decorative detail borrowed from laboratory glassware */
   .ticks {
     height: 14px;
