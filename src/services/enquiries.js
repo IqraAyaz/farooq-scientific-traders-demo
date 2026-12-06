@@ -31,14 +31,16 @@ export async function submitEnquiry({ name, organisation, email, phone, message,
 export async function logQuoteRequest({ items, name = '', organisation = '', message }) {
   if (!supabase) return;
   try {
-    await supabase.from('enquiries').insert({
+    // supabase-js reports a failed insert in `error` instead of throwing, so check it or failures go unnoticed.
+    const { error } = await supabase.from('enquiries').insert({
       source: 'whatsapp', topic: 'quote',
       name: clean(name).slice(0, 120) || 'WhatsApp customer',
       organisation: clean(organisation).slice(0, 160) || null,
       message: clean(message).slice(0, 5000),
       quote_items: items.map(({ id, name: n, code, size, qty }) => ({ id: id || null, name: n, code: code || null, size: size || null, qty })),
     });
-  } catch { /* the request still goes through WhatsApp */ }
+    if (error) console.warn('The quotation request could not be saved to the admin panel:', error.message);
+  } catch (e) { console.warn('The quotation request could not be saved to the admin panel:', e?.message); } // it still goes through WhatsApp
 }
 
 /** Fallback while no backend is configured: open the visitor's email app with the enquiry written out. */
