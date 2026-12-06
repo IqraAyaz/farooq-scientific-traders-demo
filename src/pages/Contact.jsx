@@ -87,7 +87,7 @@ export default function Contact() {
     const first = Object.keys(errs)[0];
     if (first) { document.getElementById(`c-${first}`)?.focus(); return; }
     if (trap) { setStatus('success'); return; } // honeypot filled: a bot, pretend success
-    const payload = { ...values, topic: params.get('topic') || null, items };
+    const payload = { ...values, topic: topic || null, items }; // `topic` is the checked value, never the raw ?topic= text
     if (!backendReady) {
       // No database connected yet: hand the enquiry to the visitor's email app, addressed to the business.
       window.location.href = enquiryMailto(payload);
