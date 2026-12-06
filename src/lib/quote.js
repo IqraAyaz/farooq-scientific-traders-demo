@@ -1,7 +1,8 @@
 import { siteConfig } from '../config/siteConfig.js';
 
 export const waNumber = (n) => String(n || '').replace(/\D/g, '');
-export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+// Same rule as the database: no characters that could add headers or recipients to a "mailto:" reply link (? & # / , ; < > " %).
+export const isEmail = (v) => /^[^\s@?&#/,;<>"%]+@[^\s@?&#/,;<>"%]+\.[^\s@?&#/,;<>"%]{2,}$/.test(v.trim());
 export const isPhone = (v) => /^\+?[\d\s()-]{7,20}$/.test(v.trim());
 
 // One line per item. Product codes are optional: shown only when a product has one.

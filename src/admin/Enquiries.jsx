@@ -89,7 +89,7 @@ function Detail({ enquiry, onChange, onDelete, onBack }) {
         <>
           <div className="mt-6 flex flex-wrap gap-2">
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={btn('primary')}><Icon as={MessageCircle} size={18} />Reply on WhatsApp</a>}
-            {enquiry.email && <a href={`mailto:${enquiry.email}?subject=${replySubject}`} className={btn(wa ? 'secondary' : 'dark')}><Icon as={Mail} size={18} />Reply by email</a>}
+            {enquiry.email && <a href={`mailto:${encodeURIComponent(enquiry.email).replace('%40', '@')}?subject=${replySubject}`} className={btn(wa ? 'secondary' : 'dark')}><Icon as={Mail} size={18} />Reply by email</a>}
             {enquiry.phone && <a href={`tel:${enquiry.phone.replace(/[^\d+]/g, '')}`} className={btn('secondary')}><Icon as={Phone} size={18} />Call {enquiry.phone}</a>}
           </div>
           <p className="mt-2 break-all text-sm text-muted">{[enquiry.email, enquiry.phone].filter(Boolean).join(' · ')}</p>
