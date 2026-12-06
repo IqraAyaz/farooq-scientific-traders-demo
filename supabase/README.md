@@ -44,7 +44,11 @@ Supabase projects for the table permissions near the end of the file.)
 - limits what a visitor can write to `enquiries` (only the form's own columns), caps a customer's cart at 100 items and 32 KB,
   and rejects email addresses containing `? & # / , ; < > " %`;
 - allows at most 5 requests per sender per 10 minutes and 200 in total per hour (a rejected request shows the contact form's
-  normal "could not send" message, with the "email us instead" link). Only a one-way hash of the sender's address is stored;
+  normal "could not send" message, with the "email us instead" link). The sender is identified only by the `cf-connecting-ip`
+  header that Cloudflare sets in front of Supabase (a client-supplied `x-forwarded-for` is ignored because it can be faked);
+  only a salted one-way hash of the address is stored, never the address. Known limit: a flood spread over many addresses can
+  use up the hourly 200 and make the form show "could not send" for up to an hour. If that ever happens, add a CAPTCHA check
+  (for example Cloudflare Turnstile in a Supabase Edge Function);
 - limits the `site-images` bucket to WebP, JPEG and PNG files of at most 5 MB, uploaded into `products/`, `homepage/` or
   `categories/`, and stops anonymous visitors from listing the bucket. Pictures still load from their public addresses.
 

@@ -92,12 +92,23 @@ alter table public.enquiries drop constraint if exists enquiries_quote_items_che
 alter table public.enquiries add constraint enquiries_quote_items_check
   check (jsonb_typeof(quote_items) = 'array' and jsonb_array_length(quote_items) <= 100 and octet_length(quote_items::text) <= 32768) not valid;
 
--- 2) A one-way hash of the sender's IP address (never the address itself), filled in by the trigger below.
+-- 2) A salted one-way hash of the sender's IP address (never the address itself), filled in by the trigger below.
+--    The salt lives in the "private" schema, which the website's API cannot reach.
 alter table public.enquiries add column if not exists client_hash text;
 create index if not exists enquiries_client_hash_idx on public.enquiries (client_hash, created_at desc);
+create schema if not exists private;
+create table if not exists private.enquiry_salt (id boolean primary key default true check (id), salt text not null default gen_random_uuid()::text);
+insert into private.enquiry_salt (id) values (true) on conflict (id) do nothing;
+revoke all on schema private from public, anon, authenticated;
+revoke all on private.enquiry_salt from public, anon, authenticated;
 
--- 3) At most 5 requests per sender per 10 minutes and 200 in total per hour. The per-sender limit is best effort (a
---    determined attacker can change address); the hourly total is the hard cap that keeps the inbox usable.
+-- 3) At most 5 requests per sender per 10 minutes and 200 in total per hour.
+--    * The sender is identified ONLY by the "cf-connecting-ip" header, which Cloudflare (in front of Supabase) sets itself and
+--      overwrites if a client sends one. "x-forwarded-for" is deliberately not used: a client can put anything in it, which
+--      would let an attacker dodge the per-sender limit. If the header is missing, no per-sender limit applies.
+--    * The hourly total is a hard cap that keeps the inbox usable. Its trade-off: a flood spread over many addresses could
+--      fill it and make the form show "could not send" for up to an hour (the page still offers WhatsApp, phone and email).
+--      If that ever happens, add a CAPTCHA check (e.g. Cloudflare Turnstile in a Supabase Edge Function).
 --    SECURITY DEFINER because visitors may insert but not read enquiries.
 create or replace function public.enquiry_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -110,8 +121,9 @@ begin
   exception when others then
     headers := null;
   end;
-  ip := nullif(btrim(coalesce(headers->>'cf-connecting-ip', split_part(coalesce(headers->>'x-forwarded-for', ''), ',', 1))), '');
-  new.client_hash := case when ip is null then null else md5(ip) end;
+  ip := nullif(btrim(coalesce(headers->>'cf-connecting-ip', '')), '');
+  new.client_hash := case when ip is null then null
+    else encode(sha256(convert_to((select salt from private.enquiry_salt) || ip, 'UTF8')), 'hex') end;
 
   if (select count(*) from public.enquiries where created_at > now() - interval '1 hour') >= 200 then
     raise exception 'Too many requests right now. Please try again later.' using errcode = 'P0001';
