@@ -22,7 +22,7 @@ export function Mark({ className = '' }) {
 /** The logo: flask mark plus the name. `light` is for dark backgrounds; `to` is where it links; `stacked` keeps the name on two lines in narrow spaces. */
 export function Wordmark({ light = true, to = '/', label = `${siteConfig.name}, home`, stacked = false }) {
   return (
-    <Link to={to} className={`flex shrink-0 items-center gap-2.5 ${light ? 'text-white' : 'text-brand'}`} aria-label={label}>
+    <Link to={to} className={`flex min-h-[44px] shrink-0 items-center gap-2.5 ${light ? 'text-white' : 'text-brand'}`} aria-label={label}>
       <Mark className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${light ? 'text-mint' : 'text-brand'}`} />
       <span className={`font-display text-[1.125rem] leading-[1.05] max-[359px]:text-[0.98rem] ${stacked ? '' : 'sm:text-[1.3rem] sm:leading-none'}`}>Farooq<span className={`block whitespace-nowrap ${stacked ? '' : 'sm:inline'}`}> Scientific Traders</span></span>
     </Link>

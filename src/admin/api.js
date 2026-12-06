@@ -64,3 +64,38 @@ export async function uploadImage(file, folder) {
   return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+
+// ---------- Passwords ----------
+export const MIN_PASSWORD = 12;
+
+/** A plain-language reason the new password cannot be used, or null when it is fine. */
+export function passwordProblem(password, current = '') {
+  if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters. Three or four unrelated words joined together are easy to remember and hard to guess.`;
+  if (current && password === current) return 'The new password must be different from your current one.';
+  return null;
+}
+
+/**
+ * Emails a reset link. The answer is the same whether or not the address has an account, so nobody can use this form to
+ * find out who the owner is. Only problems that say nothing about the account (no connection, too many requests) are raised.
+ */
+export async function requestPasswordReset(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/admin` });
+  if (error && (!error.status || error.status >= 429)) throw error;
+}
+
+/** Saves a new password for the signed-in account, then signs out every other phone or computer. */
+export async function setNewPassword(password) {
+  must(await supabase.auth.updateUser({ password }));
+  await supabase.auth.signOut({ scope: 'others' }); // a failure here does not undo the new password
+}
+
+/** Change password from inside the panel: the current password is checked again first. */
+export async function changePassword(email, current, next) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password: current });
+  if (error) {
+    const wrong = Object.assign(new Error('wrong-current-password'), { code: 'wrong-current-password' });
+    throw error.status === 400 || error.code === 'invalid_credentials' ? wrong : error;
+  }
+  await setNewPassword(next);
+}
