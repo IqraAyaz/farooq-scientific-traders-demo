@@ -40,6 +40,14 @@ When `schema.sql` changes, paste the whole file into the SQL Editor and run it a
 repeat and never deletes data. (Needed for WhatsApp quotation requests to be saved in the admin panel, and on newer
 Supabase projects for the table permissions near the end of the file.)
 
+**Security hardening (pre-launch audit).** Running the current `schema.sql` also:
+- limits what a visitor can write to `enquiries` (only the form's own columns), caps a customer's cart at 100 items and 32 KB,
+  and rejects email addresses containing `? & # / , ; < > " %`;
+- allows at most 5 requests per sender per 10 minutes and 200 in total per hour (a rejected request shows the contact form's
+  normal "could not send" message, with the "email us instead" link). Only a one-way hash of the sender's address is stored;
+- limits the `site-images` bucket to WebP, JPEG and PNG files of at most 5 MB, uploaded into `products/`, `homepage/` or
+  `categories/`, and stops anonymous visitors from listing the bucket. Pictures still load from their public addresses.
+
 Live updates (a change in the admin panel appearing on the open website straight away, and new customer
 requests appearing in the admin panel) come from the "Live updates" block of `schema.sql`, so run the file
 once after pulling this change.

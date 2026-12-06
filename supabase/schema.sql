@@ -46,7 +46,7 @@ create table if not exists public.products (
 create index if not exists products_category_idx on public.products (category_id);
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+returns trigger language plpgsql set search_path = '' as $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists products_touch on public.products;
 create trigger products_touch before update on public.products for each row execute function public.touch_updated_at();
 
@@ -79,9 +79,52 @@ alter table public.enquiries add column if not exists source text not null defau
 alter table public.enquiries drop constraint if exists enquiries_source_check;
 alter table public.enquiries add constraint enquiries_source_check check (source in ('contact', 'whatsapp'));
 alter table public.enquiries alter column email drop not null;
+-- The address may not contain characters that could add headers to the owner's "Reply by email" link (? & # / , ; < > " %).
+-- NOT VALID: enforced for every new or changed row without failing on older rows.
 alter table public.enquiries drop constraint if exists enquiries_email_check;
 alter table public.enquiries add constraint enquiries_email_check
-  check (email is null or (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' and char_length(email) <= 200));
+  check (email is null or (email ~* '^[^@\s?&#/,;<>"%]+@[^@\s?&#/,;<>"%]+\.[^@\s?&#/,;<>"%]{2,}$' and char_length(email) <= 200)) not valid;
+
+-- ---------- Spam protection for the public enquiry form ----------
+-- The website's key is public, so anyone can send requests straight to the API and skip the form's own checks.
+-- 1) The cart list must be a JSON array of at most 100 items and 32 KB.
+alter table public.enquiries drop constraint if exists enquiries_quote_items_check;
+alter table public.enquiries add constraint enquiries_quote_items_check
+  check (jsonb_typeof(quote_items) = 'array' and jsonb_array_length(quote_items) <= 100 and octet_length(quote_items::text) <= 32768) not valid;
+
+-- 2) A one-way hash of the sender's IP address (never the address itself), filled in by the trigger below.
+alter table public.enquiries add column if not exists client_hash text;
+create index if not exists enquiries_client_hash_idx on public.enquiries (client_hash, created_at desc);
+
+-- 3) At most 5 requests per sender per 10 minutes and 200 in total per hour. The per-sender limit is best effort (a
+--    determined attacker can change address); the hourly total is the hard cap that keeps the inbox usable.
+--    SECURITY DEFINER because visitors may insert but not read enquiries.
+create or replace function public.enquiry_guard()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  headers json;
+  ip text;
+begin
+  begin
+    headers := nullif(current_setting('request.headers', true), '')::json;
+  exception when others then
+    headers := null;
+  end;
+  ip := nullif(btrim(coalesce(headers->>'cf-connecting-ip', split_part(coalesce(headers->>'x-forwarded-for', ''), ',', 1))), '');
+  new.client_hash := case when ip is null then null else md5(ip) end;
+
+  if (select count(*) from public.enquiries where created_at > now() - interval '1 hour') >= 200 then
+    raise exception 'Too many requests right now. Please try again later.' using errcode = 'P0001';
+  end if;
+  if new.client_hash is not null
+     and (select count(*) from public.enquiries where client_hash = new.client_hash and created_at > now() - interval '10 minutes') >= 5 then
+    raise exception 'Too many requests from your connection. Please wait a few minutes and try again.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.enquiry_guard() from public, anon, authenticated;
+drop trigger if exists enquiries_guard on public.enquiries;
+create trigger enquiries_guard before insert on public.enquiries for each row execute function public.enquiry_guard();
 
 -- ---------- Row level security ----------
 alter table public.admins enable row level security;
@@ -121,7 +164,9 @@ create policy "admin manage enquiries" on public.enquiries for all using (public
 grant usage on schema public to anon, authenticated;
 grant select on public.categories, public.products, public.site_content to anon, authenticated;
 grant insert, update, delete on public.categories, public.products, public.site_content to authenticated;
-grant insert on public.enquiries to anon, authenticated;
+-- Visitors may fill in only these columns. They cannot choose the id, date, status, notes or sender hash.
+revoke insert on public.enquiries from anon, authenticated;
+grant insert (name, organisation, email, phone, topic, message, quote_items, source) on public.enquiries to anon, authenticated;
 grant select, update, delete on public.enquiries to authenticated;
 grant select on public.admins to authenticated;
 
@@ -141,14 +186,23 @@ begin
 end $$;
 
 -- ---------- Image storage ----------
-insert into storage.buckets (id, name, public) values ('site-images', 'site-images', true)
-on conflict (id) do nothing;
+-- Only photos, at most 5 MB each (the admin panel already shrinks every photo to a WebP well under this).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('site-images', 'site-images', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
+-- Pictures are served from their public web address, which needs no policy. A policy that lets everyone read the bucket
+-- would also let anyone list every file in it, so reading (listing, deleting) is for admins only.
 drop policy if exists "public read site images" on storage.objects;
-create policy "public read site images" on storage.objects for select using (bucket_id = 'site-images');
+drop policy if exists "admin read site images" on storage.objects;
+create policy "admin read site images" on storage.objects for select using (bucket_id = 'site-images' and public.is_admin());
+-- Uploads only into the three folders the admin panel uses.
 drop policy if exists "admin upload site images" on storage.objects;
-create policy "admin upload site images" on storage.objects for insert with check (bucket_id = 'site-images' and public.is_admin());
+create policy "admin upload site images" on storage.objects for insert
+  with check (bucket_id = 'site-images' and public.is_admin() and (storage.foldername(name))[1] in ('products', 'homepage', 'categories'));
 drop policy if exists "admin update site images" on storage.objects;
-create policy "admin update site images" on storage.objects for update using (bucket_id = 'site-images' and public.is_admin());
+create policy "admin update site images" on storage.objects for update
+  using (bucket_id = 'site-images' and public.is_admin())
+  with check (bucket_id = 'site-images' and public.is_admin() and (storage.foldername(name))[1] in ('products', 'homepage', 'categories'));
 drop policy if exists "admin delete site images" on storage.objects;
 create policy "admin delete site images" on storage.objects for delete using (bucket_id = 'site-images' and public.is_admin());
