@@ -98,6 +98,7 @@ alter table public.enquiries add column if not exists client_hash text;
 create index if not exists enquiries_client_hash_idx on public.enquiries (client_hash, created_at desc);
 create schema if not exists private;
 create table if not exists private.enquiry_salt (id boolean primary key default true check (id), salt text not null default gen_random_uuid()::text);
+alter table private.enquiry_salt enable row level security; -- no policies: only the trigger below (run as the table owner) can read it
 insert into private.enquiry_salt (id) values (true) on conflict (id) do nothing;
 revoke all on schema private from public, anon, authenticated;
 revoke all on private.enquiry_salt from public, anon, authenticated;
