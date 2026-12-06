@@ -38,5 +38,5 @@ export function openQuoteOnWhatsApp(message) {
 }
 export const whatsappReady = () => Boolean(waNumber(siteConfig.whatsappNumber));
 
-// Where the "Request a quote" buttons go: the Quote Cart if it has items, otherwise a pre-filled enquiry.
-export const quoteTarget = (count) => (count > 0 ? '/quote' : '/contact?topic=quote');
+// Where the "Request a quote" buttons go: always the Quote Cart (the WhatsApp workflow), never the email form.
+export const quoteTarget = () => '/quote';

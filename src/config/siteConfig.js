@@ -8,7 +8,7 @@ export const siteConfig = {
   address: 'Afzal Center, Basement, Office B-5, Abkari Road, New Anarkali, Lahore, Pakistan', // confirmed
   addressLines: ['Afzal Center, Basement, Office B-5', 'Abkari Road, New Anarkali', 'Lahore, Pakistan'],
   phone: null,           // TODO: not supplied. Do not invent.
-  whatsappNumber: null,  // TODO: digits with country code, e.g. '923000000000'. Both WhatsApp quote buttons stay disabled until set.
+  whatsappNumber: '+92 300 4128934', // M. Farooq's first number (0300-4128934), with country code. Change here if they prefer the second number.
   email: 'farooqmughallhr@gmail.com',                                  // confirmed
   hours: null,           // TODO: not supplied
   mapQuery: 'Afzal Center, Abkari Road, New Anarkali, Lahore, Pakistan',

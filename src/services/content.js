@@ -1,6 +1,6 @@
 // Editable site content. Defaults live here; values saved in the admin panel (site_content table) override them.
 import { useEffect, useSyncExternalStore } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { adminPreview, supabase } from '../lib/supabase.js';
 import { photos } from '../data/imagery.js';
 
 export const contentDefaults = {
@@ -47,6 +47,11 @@ export function useContent(key) {
 }
 
 export async function saveContent(key, value) {
+  if (adminPreview) { // memory only: lasts until the page reloads
+    store = { ...store, [key]: value };
+    subs.forEach((f) => f());
+    return;
+  }
   const { error } = await supabase.from('site_content').upsert({ key, value, updated_at: new Date().toISOString() });
   if (error) throw error;
   await reloadContent();

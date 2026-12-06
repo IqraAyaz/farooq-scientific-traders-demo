@@ -1,6 +1,9 @@
 // Admin data access. Every write is also enforced server-side by row level security (supabase/schema.sql).
-import { IMAGE_BUCKET, supabase } from '../lib/supabase.js';
+// In local preview mode (see lib/supabase.js) the same functions work on sample data from preview.js.
+import { IMAGE_BUCKET, adminPreview, supabase } from '../lib/supabase.js';
 import { reloadCatalog } from '../services/products.js';
+import * as preview from './preview.js';
+import { prepareImage } from './image.js';
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
@@ -17,46 +20,47 @@ export async function isAdmin(userId) {
 }
 
 // ---------- Enquiries ----------
-export const listEnquiries = async () => must(await supabase.from('enquiries').select('*').order('created_at', { ascending: false }).limit(500));
-export const updateEnquiry = async (id, patch) => must(await supabase.from('enquiries').update(patch).eq('id', id).select().single());
-export const deleteEnquiry = async (id) => must(await supabase.from('enquiries').delete().eq('id', id));
+export const listEnquiries = adminPreview ? preview.listEnquiries : async () => must(await supabase.from('enquiries').select('*').order('created_at', { ascending: false }).limit(500));
+export const updateEnquiry = adminPreview ? preview.updateEnquiry : async (id, patch) => must(await supabase.from('enquiries').update(patch).eq('id', id).select().single());
+export const deleteEnquiry = adminPreview ? preview.deleteEnquiry : async (id) => must(await supabase.from('enquiries').delete().eq('id', id));
 
 // ---------- Categories ----------
-export const listCategoriesAdmin = async () => must(await supabase.from('categories').select('*').order('sort').order('label'));
+export const listCategoriesAdmin = adminPreview ? preview.listCategoriesAdmin : async () => must(await supabase.from('categories').select('*').order('sort').order('label'));
 export async function saveCategory(row, isNew) {
+  if (adminPreview) return preview.saveCategory(row, isNew);
   const q = isNew ? supabase.from('categories').insert(row) : supabase.from('categories').update(row).eq('id', row.id);
   must(await q);
   reloadCatalog().catch(() => {});
 }
 export async function deleteCategory(id) {
+  if (adminPreview) return preview.deleteCategory(id);
   must(await supabase.from('categories').delete().eq('id', id));
   reloadCatalog().catch(() => {});
 }
 
 // ---------- Products ----------
-export const listProductsAdmin = async () => must(await supabase.from('products').select('*').order('sort').order('name'));
-export const getProductAdmin = async (id) => must(await supabase.from('products').select('*').eq('id', id).maybeSingle());
+export const listProductsAdmin = adminPreview ? preview.listProductsAdmin : async () => must(await supabase.from('products').select('*').order('sort').order('name'));
+export const getProductAdmin = adminPreview ? preview.getProductAdmin : async (id) => must(await supabase.from('products').select('*').eq('id', id).maybeSingle());
 export async function saveProduct(row, originalId) {
+  if (adminPreview) return preview.saveProduct(row, originalId);
   const q = originalId ? supabase.from('products').update(row).eq('id', originalId) : supabase.from('products').insert(row);
   must(await q);
   reloadCatalog().catch(() => {});
 }
 export async function deleteProduct(id) {
+  if (adminPreview) return preview.deleteProduct(id);
   must(await supabase.from('products').delete().eq('id', id));
   reloadCatalog().catch(() => {});
 }
 
 // ---------- Images ----------
-const MAX_BYTES = 5 * 1024 * 1024;
-export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
-/** Uploads one image to the public bucket and returns its public URL. */
+/** Uploads one photo of any size (see image.js: it is shrunk first) and returns its public URL. */
 export async function uploadImage(file, folder) {
-  if (!IMAGE_TYPES.includes(file.type)) throw new Error(`${file.name}: use a JPG, PNG, WebP or AVIF image.`);
-  if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 5 MB. Resize it and try again.`);
-  const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  must(await supabase.storage.from(IMAGE_BUCKET).upload(path, file, { cacheControl: '31536000', contentType: file.type }));
+  const photo = await prepareImage(file);
+  if (adminPreview) return URL.createObjectURL(photo);
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${photo.type === 'image/webp' ? 'webp' : 'jpg'}`;
+  must(await supabase.storage.from(IMAGE_BUCKET).upload(path, photo, { cacheControl: '31536000', contentType: photo.type }));
   return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 

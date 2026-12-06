@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, ClipboardList, Mail, MapPin, Menu, MessageCircle, Phone, Search, X } from 'lucide-react';
+import { ChevronDown, ClipboardList, LayoutDashboard, LogIn, Mail, MapPin, Menu, MessageCircle, Phone, Search, X } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
 import { categoryHref, navLinks } from '../config/navigation.js';
 import { useQuote } from '../context/QuoteContext.jsx';
@@ -9,33 +9,11 @@ import { useCatalog } from '../services/products.js';
 import { useContent } from '../services/content.js';
 import { quoteTarget, waNumber, whatsappReady } from '../lib/quote.js';
 import ContactList from './ContactList.jsx';
+import { Wordmark } from './Wordmark.jsx';
+import { useOwnerSession } from '../hooks/useOwnerSession.js';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { Arrow, Icon, buttonClass } from './ui.jsx';
 import { ease } from './motion.jsx';
-
-// PLACEHOLDER WORDMARK: replace with the real logo when the client provides one.
-// A solid conical flask with graduation marks cut into it: one colour, no tile, no outline box.
-function Mark({ className = '' }) {
-  const id = `fst-mark-${useId().replace(/:/g, '')}`;
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <mask id={id}>
-        <rect width="32" height="32" fill="#fff" />
-        <path d="M11.5 18.5h4M10 21.5h5.5M8.5 24.5h7" stroke="#000" strokeWidth="1.4" strokeLinecap="round" />
-      </mask>
-      <path mask={`url(#${id})`} fill="currentColor"
-        d="M11.5 2.5h9a.9.9 0 0 1 0 1.8h-.9v7.4l6.9 12.4c1.1 2-.3 4.4-2.6 4.4H8.1c-2.3 0-3.7-2.4-2.6-4.4l6.9-12.4V4.3h-.9a.9.9 0 0 1 0-1.8Z" />
-    </svg>
-  );
-}
-export function Wordmark({ light = true }) {
-  return (
-    <Link to="/" className={`flex shrink-0 items-center gap-2.5 ${light ? 'text-white' : 'text-brand'}`} aria-label={`${siteConfig.name}, home`}>
-      <Mark className={`h-8 w-8 shrink-0 max-[359px]:h-7 max-[359px]:w-7 ${light ? 'text-mint' : 'text-brand'}`} />
-      <span className="font-display text-[1.125rem] leading-[1.05] max-[359px]:text-[0.98rem] sm:text-[1.3rem] sm:leading-none">Farooq<span className="block whitespace-nowrap sm:inline"> Scientific Traders</span></span>
-    </Link>
-  );
-}
 
 /** Product search used in the header (and reusable elsewhere). Submits to the catalogue. */
 export function SearchBox({ id, size = 'md', className = '', autoFocus = false, onDark = false, placeholder = 'Search glassware, equipment, size…' }) {
@@ -103,6 +81,8 @@ export default function Layout() {
   const { pathname, search } = useLocation();
   const { count, notice } = useQuote();
   const { categories, products } = useCatalog();
+  const signedIn = useOwnerSession();
+  const ownerLabel = signedIn ? 'Admin panel' : 'Owner login';
   const { notice: siteNotice } = useContent('home');
   const [open, setOpen] = useState(false);       // mobile menu
   const [mega, setMega] = useState(false);       // desktop "All Products" menu
@@ -173,6 +153,7 @@ export default function Layout() {
             <li><a href={`mailto:${siteConfig.email}`} className="flex min-h-[44px] items-center gap-1.5 hover:text-white"><Icon as={Mail} size={14} />{siteConfig.email}</a></li>
           </ul>
           <ul className="flex items-center gap-5">
+            <li><Link to="/admin" className="flex min-h-[44px] items-center gap-1.5 hover:text-white"><Icon as={signedIn ? LayoutDashboard : LogIn} size={14} />{ownerLabel}</Link></li>
             <li><Link to="/about" className="hover:text-white">About us</Link></li>
             <li><Link to={target} className="font-semibold text-white hover:underline">Request a quote</Link></li>
           </ul>
@@ -243,6 +224,7 @@ export default function Layout() {
                   ))}
                 </ul>
                 <Link to={target} className={buttonClass('dark', 'mt-6 w-full')}>Request a quote<Arrow size={16} /></Link>
+                <Link to="/admin" className="mt-2 flex min-h-[48px] items-center justify-center gap-2 text-sm font-medium text-muted"><Icon as={signedIn ? LayoutDashboard : LogIn} size={16} />{ownerLabel}</Link>
                 <p className="mt-6 flex items-start gap-2 text-sm text-muted"><Icon as={MapPin} size={18} className="mt-0.5 shrink-0" />{siteConfig.address}</p>
               </div>
             </motion.nav>
@@ -292,6 +274,8 @@ export default function Layout() {
           <div className="wrap flex flex-col gap-1 py-5 text-xs text-mint/80 sm:flex-row sm:justify-between">
             <p>© {new Date().getFullYear()} {siteConfig.name}</p>
             {siteConfig.showDemoNotice && <p>Wordmark and product data are placeholders pending client confirmation.</p>}
+            {/* For the shop owner. The panel itself is protected by sign-in, so the link is safe to show. */}
+            <Link to="/admin" className="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-white hover:underline sm:-my-2">{ownerLabel}</Link>
           </div>
         </div>
       </footer>

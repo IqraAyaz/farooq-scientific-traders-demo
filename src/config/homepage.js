@@ -20,7 +20,7 @@ export const buyers = [
   { id: 'industrial', label: 'Industrial & textile', line: 'Testing and quality labs' },
 ];
 
-export const quoteSteps = ['Add items to Quote Cart', 'Send your list', 'Get prices & availability'];
+export const quoteSteps = ['Add items to Quote Cart', 'Request on WhatsApp', 'Get prices & availability'];
 
 export const faqs = [
   { q: 'How long does delivery take?',

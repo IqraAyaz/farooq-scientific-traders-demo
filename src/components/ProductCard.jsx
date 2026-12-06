@@ -2,7 +2,7 @@ import { Check, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCategory, useCatalog } from '../services/products.js';
 import { useQuote } from '../context/QuoteContext.jsx';
-import { Icon, Photo, buttonClass } from './ui.jsx';
+import { FitImage, Icon, buttonClass } from './ui.jsx';
 import { ProductArt } from './GlassArt.jsx';
 
 export function sizeText(sizes = []) {
@@ -66,9 +66,9 @@ export default function ProductCard({ product }) {
       <div className="relative aspect-square bg-mint sm:aspect-[5/4]">
         <Scale />
         <div className="absolute inset-0 pl-6 sm:pl-8">
-          <Photo src={product.image} alt={product.name}>
+          <FitImage src={product.image} alt={product.name}>
             <ProductArt product={product} tone="light" className="h-full w-full p-[10%]" />
-          </Photo>
+          </FitImage>
         </div>
         {product.isSample && <span className="absolute right-2 top-2 rounded-sm bg-white/85 px-1.5 text-xs text-muted">Sample</span>}
       </div>

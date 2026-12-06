@@ -34,7 +34,7 @@ export function loadCatalog() {
     return state;
   }).catch((error) => {
     pending = null; // allow a retry
-    emit({ loaded: true, error });
+    emit({ loaded: true, error: state.products.length ? null : error }); // a failed refresh keeps what is already on screen
     throw error;
   });
   return pending;
@@ -48,6 +48,13 @@ const snapshot = () => state;
 export function useCatalog() {
   const s = useSyncExternalStore(subscribe, snapshot);
   return s;
+}
+
+/** Reactive product list for pages: it re-renders as soon as the catalogue changes (see services/live.js). */
+export function useProducts() {
+  const s = useCatalog();
+  const has = s.products.length > 0;
+  return { data: s.loaded && (has || !s.error) ? s.products : null, loading: !s.loaded, error: s.loaded && !has ? s.error : null, retry: () => reloadCatalog().catch(() => {}) };
 }
 
 export const listCategories = () => state.categories;

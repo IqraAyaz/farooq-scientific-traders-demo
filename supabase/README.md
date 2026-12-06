@@ -28,15 +28,27 @@ runs on the built-in sample data, and the contact form opens the visitor's email
 ## 4. Connect the website
 1. Dashboard > **Project Settings** > **API**: copy the Project URL and the `anon` `public` key.
 2. Vercel > the project > Settings > **Environment Variables**: add
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with those values, then **Redeploy**.
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (newer projects call it the publishable key; the name
+   `VITE_SUPABASE_PUBLISHABLE_KEY` works too) with those values, then **Redeploy**.
 3. For local development, copy `.env.example` to `.env.local` and fill in the same values.
 
 The anon key is meant to be public. The rules in `schema.sql` (row level security) allow visitors
 only to read published products and to submit enquiries; everything else requires an admin login.
 
+## Updating an existing database
+When `schema.sql` changes, paste the whole file into the SQL Editor and run it again. It is safe to
+repeat and never deletes data. (Needed for WhatsApp quotation requests to be saved in the admin panel, and on newer
+Supabase projects for the table permissions near the end of the file.)
+
+Live updates (a change in the admin panel appearing on the open website straight away, and new customer
+requests appearing in the admin panel) come from the "Live updates" block of `schema.sql`, so run the file
+once after pulling this change.
+
 ## 5. Check it works
 - Open `/admin`, sign in, and add a test product. It appears on `/products` straight away.
-- Send a message from `/contact`. It appears under **Enquiries** in the admin panel.
+- Send a message from `/contact`. It appears under **Requests** in the admin panel.
+- On a product page, press "Request Quotation via WhatsApp". WhatsApp opens, and the request also appears
+  under **Requests** (marked WhatsApp) so you can mark it done.
 
 ## Updating the starting data
 `supabase/seed.sql` is generated from `src/data/products.js` by `node scripts/make-seed.mjs`.

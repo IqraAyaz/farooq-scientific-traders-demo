@@ -57,7 +57,7 @@ create table if not exists public.site_content (
   updated_at timestamptz not null default now()
 );
 
--- ---------- Customer enquiries (contact form) ----------
+-- ---------- Customer requests: contact-form messages and WhatsApp quotation requests ----------
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -72,6 +72,16 @@ create table if not exists public.enquiries (
   admin_notes text not null default ''
 );
 create index if not exists enquiries_created_idx on public.enquiries (created_at desc);
+
+-- WhatsApp quotation requests are saved here too (source = 'whatsapp') so the owner can track them in the
+-- admin panel. Those customers give no email address, so email may be empty. Safe to run again.
+alter table public.enquiries add column if not exists source text not null default 'contact';
+alter table public.enquiries drop constraint if exists enquiries_source_check;
+alter table public.enquiries add constraint enquiries_source_check check (source in ('contact', 'whatsapp'));
+alter table public.enquiries alter column email drop not null;
+alter table public.enquiries drop constraint if exists enquiries_email_check;
+alter table public.enquiries add constraint enquiries_email_check
+  check (email is null or (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' and char_length(email) <= 200));
 
 -- ---------- Row level security ----------
 alter table public.admins enable row level security;
@@ -104,6 +114,31 @@ create policy "public submit enquiry" on public.enquiries for insert to anon, au
   with check (status = 'new' and admin_notes = '');
 drop policy if exists "admin manage enquiries" on public.enquiries;
 create policy "admin manage enquiries" on public.enquiries for all using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- Table permissions for the website's API ----------
+-- Newer Supabase projects do not give the API roles access to new tables automatically, so it is granted here.
+-- The row level security rules above still decide which rows each visitor can read or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.products, public.site_content to anon, authenticated;
+grant insert, update, delete on public.categories, public.products, public.site_content to authenticated;
+grant insert on public.enquiries to anon, authenticated;
+grant select, update, delete on public.enquiries to authenticated;
+grant select on public.admins to authenticated;
+
+-- ---------- Live updates ----------
+-- Lets open pages (the website and the admin panel) hear about changes straight away instead of at the next page load.
+-- Safe to run again. Skipped silently where the realtime publication does not exist.
+do $$
+declare t text;
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    foreach t in array array['products', 'categories', 'site_content', 'enquiries'] loop
+      if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+        execute format('alter publication supabase_realtime add table public.%I', t);
+      end if;
+    end loop;
+  end if;
+end $$;
 
 -- ---------- Image storage ----------
 insert into storage.buckets (id, name, public) values ('site-images', 'site-images', true)

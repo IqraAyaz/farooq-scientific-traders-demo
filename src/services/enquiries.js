@@ -23,6 +23,24 @@ export async function submitEnquiry({ name, organisation, email, phone, message,
   if (error) throw error;
 }
 
+/**
+ * Keeps a copy of a WhatsApp quotation request so the owner can track it in the admin panel.
+ * Called after WhatsApp has already opened. It never throws and never blocks sending: if the database is
+ * missing or unreachable the customer's request simply goes through WhatsApp only.
+ */
+export async function logQuoteRequest({ items, name = '', organisation = '', message }) {
+  if (!supabase) return;
+  try {
+    await supabase.from('enquiries').insert({
+      source: 'whatsapp', topic: 'quote',
+      name: clean(name).slice(0, 120) || 'WhatsApp customer',
+      organisation: clean(organisation).slice(0, 160) || null,
+      message: clean(message).slice(0, 5000),
+      quote_items: items.map(({ id, name: n, code, size, qty }) => ({ id: id || null, name: n, code: code || null, size: size || null, qty })),
+    });
+  } catch { /* the request still goes through WhatsApp */ }
+}
+
 /** Fallback while no backend is configured: open the visitor's email app with the enquiry written out. */
 export function enquiryMailto({ name, organisation, email, phone, message, items = [] }) {
   const body = [

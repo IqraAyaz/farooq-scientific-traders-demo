@@ -1,21 +1,18 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Factory, GraduationCap, MapPin, Pill, Shirt } from 'lucide-react';
+import { Factory, GraduationCap, MapPin, Pill, Shirt } from 'lucide-react';
 import { sectors, services, siteConfig } from '../config/siteConfig.js';
-import { categoryHref, glassBlowingHref } from '../config/navigation.js';
-import { useCatalog } from '../services/products.js';
+import { glassBlowingHref } from '../config/navigation.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
 import { Arrow, CARD_TITLE, HERO_H1, HERO_LEDE, Icon, Photo, SECTION_H2, SECTION_PAD, buttonClass } from '../components/ui.jsx';
 import { CategoryArt } from '../components/GlassArt.jsx';
 import { MaskReveal, SplitText, ease } from '../components/motion.jsx';
-import AddressLabel from '../components/AddressLabel.jsx';
 import EnquiryBand from '../components/EnquiryBand.jsx';
 
 const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.mapQuery)}`;
-const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(siteConfig.mapQuery)}&output=embed`;
 
 /* ---------------- Hero: the workshop photo beside the headline ---------------- */
 
@@ -150,84 +147,6 @@ function Sectors() {
   );
 }
 
-/* ---------------- The range ---------------- */
-
-const TONES = [
-  { bg: 'bg-brand text-white', art: 'dark', sub: 'text-mint/85', fill: 'bg-mint' },
-  { bg: 'bg-mint text-brand', art: 'light', sub: 'text-brand/80', fill: 'bg-accent-strong' },
-  { bg: 'bg-deep text-white', art: 'dark', sub: 'text-mint/85', fill: 'bg-accent' },
-  { bg: 'bg-accent text-deep', art: 'onAccent', sub: 'text-deep/80', fill: 'bg-deep' },
-];
-
-function Range() {
-  const { categories, products } = useCatalog();
-  if (!categories.length) return null;
-  return (
-    <section className={`border-t border-line bg-canvas ${SECTION_PAD}`} aria-labelledby="range-title">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="range-title" className={SECTION_H2}>Browse the range</h2>
-          <Link to="/products" className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline">All products<Arrow size={16} /></Link>
-        </div>
-        {/* Phones and tablets: a row that scrolls sideways. Desktop: every category in one row. */}
-        <ul className="-mx-5 mt-6 grid snap-x snap-mandatory auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:auto-cols-[44%] sm:px-8 lg:mx-0 lg:auto-cols-fr lg:overflow-visible lg:px-0 lg:pb-0">
-          {categories.map((c, i) => {
-            const t = TONES[i % TONES.length];
-            const img = c.image || photos.category?.[c.id];
-            return (
-              <li key={c.id} className="snap-start">
-                <Link to={categoryHref(c.id, products)} className={`cat-tile group relative isolate flex h-full min-h-[16rem] flex-col overflow-hidden rounded-lg p-4 pl-11 sm:p-5 sm:pl-11 ${t.bg}`}>
-                  <span aria-hidden="true" className="cat-gauge absolute bottom-6 left-5 top-6 w-3">
-                    <span className={`cat-gauge-fill absolute bottom-0 left-0 w-[3px] rounded-full ${t.fill}`} />
-                  </span>
-                  <span aria-hidden="true" className="pointer-events-none relative mb-4 block aspect-[16/10] overflow-hidden rounded transition-transform duration-500 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none">
-                    {img
-                      ? <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      : <CategoryArt id={c.id} tone={t.art} className="h-full w-full" />}
-                  </span>
-                  <span className="mt-auto flex items-end justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className={`block ${CARD_TITLE}`}>{c.label}</span>
-                      {c.blurb && <span className={`mt-2 block text-sm ${t.sub}`}>{c.blurb}</span>}
-                    </span>
-                    <Icon as={ArrowUpRight} size={22} className="shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- Find us ---------------- */
-
-function FindUs() {
-  return (
-    <section className={`bg-paper ${SECTION_PAD}`} aria-labelledby="find-title">
-      <div className="wrap grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <div>
-          <h2 id="find-title" className={SECTION_H2}>Find the shop</h2>
-          <p className="mt-3 max-w-md text-muted">We are in the basement of Afzal Center on Abkari Road. Visit to see stock, or bring a sample of the piece you need made.</p>
-          <AddressLabel className="mt-6 max-w-md -rotate-1 transition-transform duration-300 hover:rotate-0" />
-        </div>
-        <div className="overflow-hidden rounded-lg border border-line bg-white p-2 shadow-soft">
-          <iframe title="Map showing Afzal Center, Abkari Road, New Anarkali, Lahore" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={mapSrc}
-            className="block aspect-[16/10] w-full rounded" />
-          <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-1 pt-3">
-            <p className="text-sm text-muted">The map pin is approximate. Look for Office B-5 in the basement.</p>
-            <a href={mapHref} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-              Open in Google Maps<Icon as={ArrowUpRight} size={16} />
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function About() {
   usePageMeta(`About | ${siteConfig.name}`, 'Farooq Scientific Traders: laboratory glassware manufacturers, glass blowers and general order suppliers in New Anarkali, Lahore.');
   return (
@@ -235,8 +154,6 @@ export default function About() {
       <Hero />
       <ServicesCylinder />
       <Sectors />
-      <Range />
-      <FindUs />
       <EnquiryBand titleAs="h2" title="Can’t find an item? Send us the list">
         <Link to="/contact" className={buttonClass('dark', '!px-4 sm:!px-6')}>Send an enquiry</Link>
         <Link to="/products" className={buttonClass('secondary', '!px-4 sm:!px-6')}>Browse products</Link>

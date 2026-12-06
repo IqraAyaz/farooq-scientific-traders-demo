@@ -18,6 +18,10 @@
 }
 
 @layer components {
+  /* Admin: save bar and confirmation toast slide up once, 200ms. */
+  .rise-in { animation: rise-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
   .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
   .h-display { @apply font-display text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.06]; }
   .h-section { @apply font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08]; }

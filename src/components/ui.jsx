@@ -71,15 +71,31 @@ export function Photo({ src, alt, className = '', eager = false, children }) {
   return <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />;
 }
 
+/**
+ * A photo of any shape shown whole: never cropped, never empty bars.
+ * The picture sits uncropped (object-contain) on a blurred, enlarged copy of itself that fills the frame.
+ * Fills its parent; the fallback (an illustration) shows when there is no photo or it fails to load.
+ */
+export function FitImage({ src, alt, eager = false, className = '', children }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return children || null;
+  return (
+    <div className={`relative h-full w-full overflow-hidden ${className}`}>
+      <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl" />
+      <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} className="relative h-full w-full object-contain" />
+    </div>
+  );
+}
+
 /** Consistent product image treatment: flat mint studio surface, centred subject. */
 export function ProductImage({ product, tone = 'light', className = '', ratio = 'aspect-[4/5]' }) {
   const bg = tone === 'dark' ? 'bg-brand' : 'bg-mint';
   return (
     <div className={`relative overflow-hidden ${ratio} ${bg} ${className}`}>
       <div className="absolute inset-0">
-        <Photo src={product.image} alt={`${product.name}`}>
+        <FitImage src={product.image} alt={`${product.name}`}>
           <ProductArt product={product} tone={tone} className="h-full w-full p-[5%]" />
-        </Photo>
+        </FitImage>
       </div>
     </div>
   );

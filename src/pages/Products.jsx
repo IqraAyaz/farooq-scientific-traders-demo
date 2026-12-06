@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowUpDown, LayoutGrid, List, Search, SearchX } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
-import { getCategory, listCategories, listProducts, useCatalog } from '../services/products.js';
-import { useAsync } from '../hooks/useAsync.js';
+import { getCategory, listCategories, useCatalog, useProducts } from '../services/products.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import ProductCard from '../components/ProductCard.jsx';
 import ProductRow from '../components/ProductRow.jsx';
@@ -29,7 +28,7 @@ export default function Products() {
   const cat = categories.some((c) => c.id === catParam) ? catParam : 'all';
   const inCat = (p) => cat === 'all' || p.category === cat;
   const sort = SORTS.some((o) => o.id === params.get('sort')) ? params.get('sort') : '';
-  const { data, loading, error, retry } = useAsync(listProducts, []);
+  const { data, loading, error, retry } = useProducts();
   const chipsRef = useRef(null);
 
   // Keep the selected category chip in view in the sideways-scrolling row on phones.

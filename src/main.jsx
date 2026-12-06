@@ -4,7 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import App from './App.jsx';
 import { QuoteProvider } from './context/QuoteContext.jsx';
+import { startLiveUpdates } from './services/live.js';
 import './index.css';
+
+startLiveUpdates();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

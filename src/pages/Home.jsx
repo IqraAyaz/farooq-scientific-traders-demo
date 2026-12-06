@@ -1,17 +1,16 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, GraduationCap, Mail,
+  ArrowRight, ClipboardList, ClipboardPlus, Factory, Flame, GraduationCap,
   MessageCircle, Pill, Plus, ReceiptText, School, Send, Truck,
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
 import { buyers, facts, faqs, quoteSteps } from '../config/homepage.js';
 import { categoryHref, glassBlowingHref } from '../config/navigation.js';
 import { useQuote } from '../context/QuoteContext.jsx';
-import { listProducts, useCatalog } from '../services/products.js';
-import { useAsync } from '../hooks/useAsync.js';
+import { useCatalog, useProducts } from '../services/products.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { quoteTarget, whatsappReady } from '../lib/quote.js';
+import { quoteTarget } from '../lib/quote.js';
 import { photos } from '../data/imagery.js';
 import { useContent } from '../services/content.js';
 import { Arrow, Icon, Photo, SECTION_H2, SECTION_PAD, SkeletonCard, buttonClass } from '../components/ui.jsx';
@@ -79,13 +78,11 @@ function Hero() {
 /* ---------------- 2. Trust strip ---------------- */
 
 function TrustStrip() {
-  const wa = whatsappReady();
   const items = [
     { icon: Flame, text: 'Made in‑house', sub: 'Blown in our own workshop' }, // non-breaking hyphen: never splits as "in- / house"
     { icon: Truck, text: 'Fast delivery', sub: `Within Lahore in ${facts.deliveryTime}` },
     { icon: ClipboardList, text: 'One quote for whole lists', sub: 'Send the full list, get one price' },
-    // "WhatsApp support" is only claimed once a WhatsApp number is set; until then, the true alternative.
-    wa ? { icon: MessageCircle, text: 'WhatsApp support', sub: 'Ask about stock and sizes' } : { icon: Mail, text: 'Quotes by email', sub: 'Prices sent to your inbox' },
+    { icon: MessageCircle, text: 'WhatsApp Quotations', sub: 'Send your list, get prices on WhatsApp' },
   ];
   // Dividers: a 2x2 grid on phones and tablets, one row of four on desktop.
   const cell = (i) => [
@@ -317,7 +314,7 @@ function Enquiry() {
 const FEATURED = ['conical-flask', 'burette', 'binocular-microscope', 'analytical-balance'];
 
 function Featured() {
-  const { data, loading } = useAsync(listProducts, []);
+  const { data, loading } = useProducts();
   const flagged = (data || []).filter((p) => p.featured);
   const picks = flagged.length ? flagged.slice(0, 4) : data ? FEATURED.map((id) => data.find((p) => p.id === id)).filter(Boolean) : [];
   if (!loading && !picks.length) return null;

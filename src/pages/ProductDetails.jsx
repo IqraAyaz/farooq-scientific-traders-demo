@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronRight, FlaskConical, MessageCircle, Plus } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig.js';
-import { getCategory, listCategories, listProducts, getProduct, useCatalog } from '../services/products.js';
-import { useAsync } from '../hooks/useAsync.js';
+import { getCategory, listCategories, useCatalog, useProducts } from '../services/products.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useQuote } from '../context/QuoteContext.jsx';
+import { logQuoteRequest } from '../services/enquiries.js';
+import { backendReady } from '../lib/supabase.js';
 import { buildQuoteMessage, openQuoteOnWhatsApp, whatsappReady } from '../lib/quote.js';
-import { Button, Field, Icon, Loading, Photo, ProductImage, QtyStepper, Todo, buttonClass, categoryIcons } from '../components/ui.jsx';
+import { Button, Field, Icon, FitImage, Loading, ProductImage, QtyStepper, Todo, buttonClass, categoryIcons } from '../components/ui.jsx';
 import { ProductArt } from '../components/GlassArt.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import NotFound from './NotFound.jsx';
@@ -19,13 +20,13 @@ function Gallery({ product }) {
     <div>
       <div className="group">
         {images.length > 0
-          ? <div className="aspect-[4/3] overflow-hidden bg-mint sm:aspect-square"><Photo eager src={images[active]} alt={`${product.name}, view ${active + 1}`}><ProductArt product={product} tone="light" className="h-full w-full p-[14%]" /></Photo></div>
+          ? <div className="aspect-[4/3] overflow-hidden bg-mint sm:aspect-square"><FitImage eager src={images[active]} alt={`${product.name}, view ${active + 1}`}><ProductArt product={product} tone="light" className="h-full w-full p-[14%]" /></FitImage></div>
           : <ProductImage product={product} ratio="aspect-[4/3] sm:aspect-square" />}
       </div>
       {images.length > 1 && (
         <ul className="mt-3 flex gap-3" aria-label="Product images">
           {images.map((src, i) => (
-            <li key={src}><button type="button" aria-label={`Show image ${i + 1}`} aria-pressed={active === i} onClick={() => setActive(i)} className={`h-20 w-20 overflow-hidden border-2 ${active === i ? 'border-brand' : 'border-transparent'}`}><img src={src} alt="" loading="lazy" className="h-full w-full object-cover" /></button></li>
+            <li key={src}><button type="button" aria-label={`Show image ${i + 1}`} aria-pressed={active === i} onClick={() => setActive(i)} className={`h-20 w-20 overflow-hidden border-2 ${active === i ? 'border-brand' : 'border-transparent'}`}><FitImage src={src} alt="" /></button></li>
           ))}
         </ul>
       )}
@@ -42,7 +43,7 @@ function ProductView({ product }) {
   const waReady = whatsappReady();
   useCatalog();
   const cat = getCategory(product.category);
-  const { data: all } = useAsync(listProducts, []);
+  const { data: all } = useProducts();
   usePageMeta(`${product.name} | ${siteConfig.name}`, `${product.summary} Request a quotation on WhatsApp from ${siteConfig.name}, ${siteConfig.location}.`);
   const others = (all || []).filter((p) => p.id !== product.id);
   const related = [...others.filter((p) => p.category === product.category), ...others.filter((p) => p.category !== product.category)].slice(0, 3);
@@ -82,14 +83,18 @@ function ProductView({ product }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {waReady && (
                   <button type="button" className={buttonClass('dark')}
-                    onClick={() => openQuoteOnWhatsApp(buildQuoteMessage({ items: [{ name: product.name, code: product.code, sizes: product.sizes, size, qty }] }))}>
+                    onClick={() => {
+                      const items = [{ id: product.id, name: product.name, code: product.code, sizes: product.sizes, size, qty }];
+                      const message = buildQuoteMessage({ items });
+                      if (openQuoteOnWhatsApp(message)) logQuoteRequest({ items, message }); // after WhatsApp has opened
+                    }}>
                     <Icon as={MessageCircle} />Request Quotation via WhatsApp
                   </button>
                 )}
                 <Button variant={waReady ? 'secondary' : 'dark'} onClick={() => { add(product, { qty, size }); setAdded(true); }}><Icon as={Plus} />Add to Quote Cart</Button>
               </div>
               <p className="text-sm text-muted">{waReady
-                ? 'WhatsApp opens with this product and quantity already written. Need several products? Add them to your Quote Cart and send one request.'
+                ? `WhatsApp opens with this product and quantity already written. Need several products? Add them to your Quote Cart and send one request.${backendReady ? ' The shop keeps a copy of your request so it can follow up.' : ''}`
                 : 'Add the products you need with sizes and quantities, then send the whole list as one quotation request.'}</p>
               {added && <p role="status" className="text-sm">Added to your Quote Cart. <Link to="/quote" className="font-medium text-brand underline underline-offset-2">View Quote Cart</Link></p>}
             </div>
@@ -136,7 +141,8 @@ function ProductView({ product }) {
 
 export default function ProductDetails() {
   const { id } = useParams();
-  const { data, loading, error, retry } = useAsync(() => getProduct(id), [id]);
+  const { data: all, loading, error, retry } = useProducts();
+  const data = all ? all.find((p) => p.id === id) || null : null; // follows edits made in the admin panel
   if (loading) return <div className="on-dark bg-brand pt-8 text-white"><div className="wrap pb-16"><Loading label="Loading product…" /></div></div>;
   if (error) return <div className="wrap py-16" role="alert"><p className="text-danger">We could not load this product.</p><Button className="mt-4" onClick={retry}>Try again</Button></div>;
   if (!data) return <NotFound message="We could not find that product." />;
