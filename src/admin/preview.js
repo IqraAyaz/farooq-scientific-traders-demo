@@ -8,7 +8,7 @@ const store = () => (db ||= {
   products: products.map((p, i) => ({
     id: p.id, name: p.name, code: p.code || null, category_id: p.category, summary: p.summary || '', description: '',
     sizes: p.sizes || [], specs: p.specs || [], images: p.image ? [p.image] : [],
-    featured: i < 3, published: i !== products.length - 1, is_sample: true, sort: i, // three featured and one hidden, so every state shows
+    featured: !!p.featured, published: i !== products.length - 1, is_sample: false, sort: i, // the last product is hidden, so every state shows
   })),
   enquiries: [
     {
@@ -16,8 +16,8 @@ const store = () => (db ||= {
       email: null, phone: null, topic: 'quote', status: 'new', admin_notes: '',
       message: 'Hello, I would like a quotation for the following:\n\n1. Griffin beaker, low form, 250 ml: qty 24\n2. Burette with stopcock, size to be confirmed: qty 10\n3. Test tubes, rimmed, size to be confirmed: qty 100\n\nPlease share the prices and availability.',
       quote_items: [
-        { id: 'griffin-beaker', name: 'Griffin beaker, low form', code: null, size: '250 ml', qty: 24 },
-        { id: 'burette', name: 'Burette with stopcock', code: null, size: null, qty: 10 },
+        { id: 'beaker', name: 'Beaker', code: null, size: '250 ml', qty: 24 },
+        { id: 'separating-funnel', name: 'Separating funnel with glass stopper', code: null, size: '250 ml', qty: 10 },
         { id: 'test-tubes', name: 'Test tubes, rimmed', code: null, size: null, qty: 100 },
       ],
     },
@@ -25,15 +25,15 @@ const store = () => (db ||= {
       id: 'sample-5', source: 'whatsapp', created_at: '2026-12-01T11:05:00Z', name: 'WhatsApp customer', organisation: null,
       email: null, phone: null, topic: 'quote', status: 'done', admin_notes: 'Sample note: quote sent, waiting for their order.',
       message: 'Hello, I would like a quotation for the following:\n\n1. Conical flask (Erlenmeyer), narrow neck, 500 ml: qty 6\n\nPlease share the prices and availability.',
-      quote_items: [{ id: 'conical-flask', name: 'Conical flask (Erlenmeyer), narrow neck', code: null, size: '500 ml', qty: 6 }],
+      quote_items: [{ id: 'conical-flask', name: 'Conical flask', code: null, size: '500 ml', qty: 6 }],
     },
     {
       id: 'sample-1', created_at: '2026-12-04T10:15:00Z', name: 'Sample Customer A', organisation: 'Sample School Laboratory',
       email: 'customer.a@example.com', phone: null, topic: 'quote', status: 'new', admin_notes: '',
       message: 'Sample enquiry: please quote for the glassware in my list.',
       quote_items: [
-        { id: 'griffin-beaker', name: 'Griffin beaker, low form', code: null, size: '250 ml', qty: 12 },
-        { id: 'conical-flask', name: 'Conical flask (Erlenmeyer), narrow neck', code: null, size: null, qty: 20 },
+        { id: 'beaker', name: 'Beaker', code: null, size: '250 ml', qty: 12 },
+        { id: 'conical-flask', name: 'Conical flask', code: null, size: null, qty: 20 },
       ],
     },
     {

@@ -10,7 +10,7 @@ the WhatsApp quotation buttons stay disabled and the contact form is the working
 Supabase stores products, categories, images, homepage text and contact-form enquiries.
 The owner manages all of it at `/admin`. Setup: see `supabase/README.md`, then set
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see `.env.example`).
-Without those keys the site runs on the sample catalogue in `src/data/products.js`, and the contact
+Without those keys the site runs on the bundled catalogue in `src/data/products.js`, and the contact
 form opens the visitor's email app addressed to the business.
 
 ## Code map

@@ -4,7 +4,7 @@ export const glassBlowingHref = '/contact?topic=glass-blowing';
 
 // Made-to-order categories: while they have no products listed, their links open a pre-filled
 // enquiry instead of an empty product list.
-const ENQUIRY_FALLBACK = { 'quick-fit': '/contact?topic=quick-fit', 'custom-glassware': glassBlowingHref };
+const ENQUIRY_FALLBACK = { 'quick-fit': '/contact?topic=quick-fit', equipment: '/contact?topic=quote', 'custom-glassware': glassBlowingHref };
 
 /** Where a category link goes: its product list, or its enquiry form while it has no products. */
 export const categoryHref = (id, products = []) =>

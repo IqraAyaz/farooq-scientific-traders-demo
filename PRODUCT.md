@@ -45,11 +45,11 @@ This is the website of Farooq Scientific Traders, laboratory glassware manufactu
 
 **Stack:** React 18, Vite, Tailwind CSS 3, React Router 6, Framer Motion and lucide-react, deployed on Vercel.
 
-**Backend (user decision, 2026-12-03): Supabase.** Postgres for products, categories, homepage content and enquiries; Supabase Auth for the owner's admin login (accounts must be listed in the `admins` table); Supabase Storage for images. Schema, row level security and seed are in `supabase/`; setup steps in `supabase/README.md`. Without the env keys the site falls back to the bundled sample catalogue.
+**Backend (user decision, 2026-12-03): Supabase.** Postgres for products, categories, homepage content and enquiries; Supabase Auth for the owner's admin login (accounts must be listed in the `admins` table); Supabase Storage for images. Schema, row level security and seed are in `supabase/`; setup steps in `supabase/README.md`. Without the env keys the site falls back to the bundled catalogue in `src/data/products.js`.
 
 **Open product facts (do not fabricate):**
 
-- The real product catalogue. `src/data/products.js` is sample data.
+- The catalogue holds the 14 product types on the shop's printed price list (2026-12-08), with sizes only. Prices, brands (other than the Pyrex test tube), material grades and product codes are not on the site.
 - WhatsApp number, phone and opening hours. Never insert a placeholder number.
 - Supabase project keys (the owner creates the project).
 - Delivery areas and terms, minimum order, brands carried, year established, certifications.
@@ -65,7 +65,8 @@ This is the website of Farooq Scientific Traders, laboratory glassware manufactu
 ## Evidence on Hand
 
 - There are no real photographs, testimonials, client lists or certifications. Do not fabricate any of them. Photography slots are documented in `public/images/README.md` and fall back to vector illustrations (`src/components/GlassArt.jsx`).
-- There are 11 sample products in 4 categories (Laboratory Glassware, Quick Fit Glassware, Laboratory Instruments & Equipment, Custom Glassware Manufacturing) in `src/data/products.js`, all flagged `isSample`.
+- Product pictures are original vector illustrations (`src/components/GlassArt.jsx`, keyed by product id), drawn for each item on the price list. They are not photographs of the shop's stock. Stand-in stock photos were removed on 2026-12-08 because they did not match the items.
+- The catalogue is in 4 categories (Laboratory Glassware, Quick Fit Glassware, Laboratory Instruments & Equipment, Custom Glassware Manufacturing). Only Laboratory Glassware has products listed; the other three open an enquiry.
 
 ## Product Principles
 
@@ -73,4 +74,4 @@ This is the website of Farooq Scientific Traders, laboratory glassware manufactu
 2. **Built for the list, not the browse.** Institutional buyers arrive with a list. Search, sizes, specs and quantity entry come before inspiration.
 3. **Lead with what only this business does.** In-house glassware manufacturing and glass blowing are the differentiator, so give them real weight, not a footnote.
 5. **The owner runs it.** Anything the owner needs to change (products, photos, categories, homepage text, enquiries) is editable in the admin panel.
-4. **Never guess a fact.** Specs and business details are shown only once confirmed, samples stay visibly labelled as samples, and pricing lives in the owner's WhatsApp reply, never on the page.
+4. **Never guess a fact.** Specs and business details are shown only once confirmed, and pricing lives in the owner's WhatsApp reply, never on the page.

@@ -98,21 +98,121 @@ export function Pipette({ t = themes.dark }) {
     <Shine t={t} d="M101 24 V120" w={1.6} />
   </g>);
 }
-export function Tubes({ t = themes.dark }) {
+const BLUE = '#2E7BD6';
+const AMBER = { glass: 'rgba(176,102,26,0.55)', liquid: '#7A3E0C', top: '#E9B872' };
+
+/** Three test tubes in a rack. rim: a flared lip, cap: a blue screw cap, neither: a plain open tube. */
+function TubeSet({ t = themes.dark, rim = false, cap = false }) {
   const tubes = [[58, 104], [91, 90], [124, 116]];
   return (<g>
     <Foot t={t} rx={62} cy={170} />
     {tubes.map(([x, y], i) => (
       <g key={x}>
         <Vessel t={t} y={y} d={`M${x} 46 V146 A9 9 0 0 0 ${x + 18} 146 V46 Z`} />
-        <Line t={t} d={`M${x - 3} 46 H${x + 21}`} />
-        <Shine t={t} d={`M${x + 5} 54 V${120 - i * 6}`} w={2.2} />
+        {rim && <rect x={x - 4} y="43" width="26" height="6" rx="3" fill={t.solid} stroke={t.stroke} strokeWidth="2.2" />}
+        {cap && (<g>
+          <rect x={x - 2} y="34" width="22" height="16" rx="3" fill={BLUE} stroke={t.stroke} strokeWidth="2" />
+          <path d={`M${x + 3} 38 V46 M${x + 9} 38 V46 M${x + 15} 38 V46`} stroke={t.shine} strokeWidth="1.4" strokeLinecap="round" fill="none" />
+        </g>)}
+        <Shine t={t} d={`M${x + 5} 56 V${120 - i * 6}`} w={2.2} />
       </g>
     ))}
     <path d="M42 108 H158 V118 H42 Z" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
     <Line t={t} d="M50 118 V168 M150 118 V168" />
   </g>);
 }
+export const Tubes = (p) => <TubeSet rim {...p} />;
+export const PlainTubes = (p) => <TubeSet {...p} />;
+export const CapTubes = (p) => <TubeSet cap {...p} />;
+
+/** Square media bottle with a blue screw cap and a pouring ring. */
+export function MediaBottle({ t = themes.dark }) {
+  return (<g>
+    <Foot t={t} rx={50} />
+    <Vessel t={t} y={110} d="M84 46 V56 Q84 63 70 67 Q58 71 58 84 V152 Q58 162 68 162 H132 Q142 162 142 152 V84 Q142 71 130 67 Q116 63 116 56 V46 Z" />
+    <rect x="79" y="46" width="42" height="6" rx="2" fill={t.solid} stroke={t.stroke} strokeWidth="2" />
+    <rect x="80" y="20" width="40" height="27" rx="4" fill={BLUE} stroke={t.stroke} strokeWidth={SW} />
+    <path d="M88 26 V42 M94 26 V42 M100 26 V42 M106 26 V42 M112 26 V42" stroke={t.shine} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+    <rect x="68" y="96" width="24" height="38" rx="2" fill={t.shine} opacity="0.55" />
+    <Ticks t={t} x={142} y0={80} y1={150} n={7} dir={-1} len={14} long={2} />
+    <Shine t={t} d="M66 90 V148" />
+  </g>);
+}
+
+/** Narrow-mouth reagent bottle with a glass stopper. amber: brown glass. */
+function ReagentBottle({ t = themes.dark, amber = false }) {
+  const g = amber ? { ...t, ...AMBER } : t;
+  return (<g>
+    <Foot t={t} rx={50} />
+    <Vessel t={g} y={118} d="M91 56 V70 Q91 76 80 82 Q62 90 62 106 V152 Q62 162 72 162 H128 Q138 162 138 152 V106 Q138 90 120 82 Q109 76 109 70 V56 Z" />
+    <Line t={t} d="M86 56 H114" />
+    <path d="M94 56 V42 H106 V56" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <path d="M86 42 H114 Q114 28 100 26 Q86 28 86 42 Z" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <rect x="76" y="108" width="48" height="30" rx="2" fill={t.shine} opacity={amber ? 0.8 : 0.55} />
+    <Shine t={t} d="M70 104 V146" />
+  </g>);
+}
+export const ReagentClear = (p) => <ReagentBottle {...p} />;
+export const ReagentAmber = (p) => <ReagentBottle amber {...p} />;
+
+/** Iodine flask: conical flask with a flared lip and a long glass stopper. */
+export function IodineFlask({ t = themes.dark }) {
+  return (<g>
+    <Foot t={t} rx={62} />
+    <Vessel t={t} y={126} d="M89 52 V86 L154 148 Q160 162 146 162 H54 Q40 162 46 148 L111 86 V52 Z" />
+    <path d="M74 36 L88 52 H112 L126 36 Z" fill={t.glass} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <path d="M96 22 V62 L100 74 L104 62 V22" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <circle cx="100" cy="16" r="8" fill={t.solid} stroke={t.stroke} strokeWidth={SW} />
+    <Line t={t} d="M82 130 H118 V146 H82 Z" w={1.4} />
+    <Shine t={t} d="M60 148 L78 120" w={2.5} />
+  </g>);
+}
+
+/** Separating funnel: pear-shaped body, glass stopper and a stopcock above a short stem. */
+export function SeparatingFunnel({ t = themes.dark }) {
+  return (<g>
+    <Foot t={t} rx={40} cy={176} />
+    <Vessel t={t} y={100} d="M92 40 V52 Q60 66 64 100 Q68 122 94 138 V144 H106 V138 Q132 122 136 100 Q140 66 108 52 V40 Z" />
+    <Line t={t} d="M88 40 H112" />
+    <path d="M90 40 L94 24 H106 L110 40 Z" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <circle cx="100" cy="17" r="7" fill={t.solid} stroke={t.stroke} strokeWidth={SW} />
+    <rect x="88" y="144" width="24" height="12" rx="3" fill={t.solid} stroke={t.stroke} strokeWidth={SW} />
+    <Line t={t} d="M112 150 H136" w={4} />
+    <circle cx="142" cy="150" r="6" fill={BLUE} stroke={t.stroke} strokeWidth="2" />
+    <Vessel t={t} d="M96 156 V174 L100 182 L104 174 V156 Z" />
+    <Shine t={t} d="M74 90 Q74 76 88 66" w={2.5} />
+  </g>);
+}
+
+/** Desiccator: ground-rim glass lid with a knob, over a base holding a porcelain plate. */
+export function Desiccator({ t = themes.dark }) {
+  return (<g>
+    <Foot t={t} rx={68} cy={166} />
+    <Vessel t={t} d="M52 112 Q52 60 100 58 Q148 60 148 112 Z" />
+    <path d="M94 58 V44 Q94 38 100 38 Q106 38 106 44 V58" fill={t.solid} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+    <rect x="40" y="112" width="120" height="11" rx="3" fill={t.solid} stroke={t.stroke} strokeWidth={SW} />
+    <Vessel t={t} d="M46 123 V146 Q46 162 64 162 H136 Q154 162 154 146 V123 Z" />
+    <rect x="56" y="136" width="88" height="6" rx="2" fill={t.solid} stroke={t.stroke} strokeWidth="2" />
+    <path d="M62 142 V156 M138 142 V156" stroke={t.stroke} strokeWidth="2" strokeLinecap="round" />
+    <Shine t={t} d="M66 100 Q68 80 86 70" w={2.5} />
+  </g>);
+}
+
+/** A neat stack of three plain glass microscope slides, each with a frosted end. */
+export function Slides({ t = themes.dark }) {
+  return (<g>
+    <ellipse cx="100" cy="158" rx="76" ry="6" fill={t.shadow} />
+    {[[0, 112, 'M30 112 H140'], [1, 88, ''], [2, 64, '']].map(([i, y]) => (
+      <g key={i} transform={`translate(${(i - 1) * 8} 0)`}>
+        <path d={`M34 ${y + 24} H166 V${y + 34} H34 Z`} fill={t.solid} stroke={t.stroke} strokeWidth="2" strokeLinejoin="round" />
+        <rect x="34" y={y} width="132" height="24" rx="2" fill={t.glass} stroke={t.stroke} strokeWidth={SW} strokeLinejoin="round" />
+        <rect x="34" y={y} width="30" height="24" rx="2" fill={t.solid} />
+        <path d={`M74 ${y + 7} H150`} stroke={t.shine} strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+    ))}
+  </g>);
+}
+
 export function Petri({ t = themes.dark }) {
   return (<g>
     <ellipse cx="100" cy="152" rx="62" ry="8" fill={t.shadow} />
@@ -183,9 +283,13 @@ export function Goggles({ t = themes.dark }) {
   </g>);
 }
 
+// Keyed by product id (see data/products.js). Products without an entry fall back to their category's picture.
 const PARTS = {
-  'griffin-beaker': Beaker, 'conical-flask': Flask, 'volumetric-flask': Volumetric, 'measuring-cylinder': Cylinder,
-  burette: Burette, 'graduated-pipette': Pipette, 'test-tubes': Tubes, 'petri-dish': Petri,
+  beaker: Beaker, 'conical-flask': Flask, 'media-bottle': MediaBottle, 'measuring-cylinder': Cylinder, 'petri-dish': Petri,
+  'test-tube': PlainTubes, 'test-tube-rim': Tubes, 'test-tube-screw-cap': CapTubes, desiccator: Desiccator,
+  'reagent-bottle-clear': ReagentClear, 'reagent-bottle-amber': ReagentAmber, 'iodine-flask': IodineFlask,
+  'separating-funnel': SeparatingFunnel, 'microscope-slides': Slides,
+  'volumetric-flask': Volumetric, burette: Burette, 'graduated-pipette': Pipette,
   'analytical-balance': Balance, 'binocular-microscope': Microscope, 'hotplate-stirrer': Hotplate, 'safety-goggles': Goggles,
 };
 const CATEGORY_FALLBACK = { 'laboratory-glassware': Flask, 'quick-fit': Flask, equipment: Microscope, 'custom-glassware': Volumetric };

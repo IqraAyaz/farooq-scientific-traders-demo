@@ -29,7 +29,6 @@ export default function Overview() {
   const live = products.filter((p) => p.published);
   const hidden = products.length - live.length;
   const featured = products.filter((p) => p.published && p.featured).length;
-  const samples = products.filter((p) => p.is_sample).length;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const waNumber = siteConfig.whatsappNumber;
 
@@ -65,9 +64,6 @@ export default function Overview() {
                     : featured > FEATURED_SLOTS ? `${featured} products are marked as featured, but the homepage only has room for ${FEATURED_SLOTS}.`
                     : `${featured} of ${FEATURED_SLOTS} homepage featured spots are used.`}
                   to="/admin/products?filter=featured" action="Choose featured" />
-                <Row ok={samples === 0}
-                  text={samples ? `${plural(samples, 'product is a sample', 'products are samples')} added during setup. Replace them with your real products.` : 'Every product on your website is a real product.'}
-                  to={samples ? '/admin/products?filter=samples' : null} action="Show samples" />
               </ul>
             )}
           </Section>

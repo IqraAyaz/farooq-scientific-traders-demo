@@ -70,7 +70,6 @@ export default function ProductCard({ product }) {
             <ProductArt product={product} tone="light" className="h-full w-full p-[10%]" />
           </FitImage>
         </div>
-        {product.isSample && <span className="absolute right-2 top-2 rounded-sm bg-white/85 px-1.5 text-xs text-muted">Sample</span>}
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">

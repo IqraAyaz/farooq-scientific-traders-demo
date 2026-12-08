@@ -2,7 +2,7 @@
 
 The website reads its products, categories and homepage text from Supabase, saves contact-form
 enquiries there, and the admin panel at `/admin` edits all of it. Until this is set up the site
-runs on the built-in sample data, and the contact form opens the visitor's email app instead.
+runs on the built-in catalogue (`src/data/products.js`), and the contact form opens the visitor's email app instead.
 
 ## 1. Create the project (free plan is enough)
 1. Sign up at https://supabase.com and create a new project. Pick the region closest to Pakistan
@@ -11,8 +11,8 @@ runs on the built-in sample data, and the contact form opens the visitor's email
 ## 2. Create the tables
 1. Supabase Dashboard > **SQL Editor** > New query.
 2. Paste all of `supabase/schema.sql`, run it.
-3. New query, paste `supabase/seed.sql`, run it. This loads the 5 starting categories and the
-   12 sample products (marked as samples; replace or delete them in the admin panel).
+3. New query, paste `supabase/seed.sql`, run it. This loads the 4 categories and the 14 products
+   from the shop's price list. If an earlier version of the seed was run, it also removes the old placeholder products.
 
 ## 3. Create the owner's admin login
 1. Dashboard > **Authentication** > Users > **Add user** > Create new user.

@@ -68,7 +68,7 @@ function ProductView({ product }) {
             <h1 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.08]">{product.name}</h1>
             <p className="mt-4 text-lg text-muted">{product.summary}</p>
             {product.code && <p className="mt-2 text-sm text-muted">Product code <span className="font-medium text-ink">{product.code}</span></p>}
-            <p className="mt-3 text-sm">Prices and availability on request.{product.isSample && <span className="text-muted"> Sample listing.</span>}</p>
+            <p className="mt-3 text-sm">Prices and availability on request.</p>
             <div className="mt-8 space-y-5 border-t border-line pt-8">
               {product.sizes.length > 0 && (
                 <Field as="select" id="size" label="Size" optional hint="Leave unset to confirm the size in your message." value={size} onChange={(e) => setSize(e.target.value)}>
@@ -102,7 +102,7 @@ function ProductView({ product }) {
         </div>
 
         <section className="mt-20 grid gap-8 border-t border-line pt-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20" aria-labelledby="specs-title">
-          <div><h2 id="specs-title" className="text-3xl">Specifications</h2>{product.description ? <p className="mt-4 whitespace-pre-line text-muted">{product.description}</p> : product.isSample && <p className="mt-3 text-sm text-muted">Values not yet confirmed by the shop are marked “to be confirmed”. Nothing here is guessed.</p>}</div>
+          <div><h2 id="specs-title" className="text-3xl">Specifications</h2>{product.description && <p className="mt-4 whitespace-pre-line text-muted">{product.description}</p>}</div>
           <div>
             <dl className="divide-y divide-line border-y border-line">
               {product.specs.map(([k, v]) => (

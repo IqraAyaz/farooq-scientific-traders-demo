@@ -86,7 +86,7 @@ export default function ProductEdit() {
 
   const previewProduct = {
     id: p.id || 'preview', name: p.name.trim() || 'Product name', category: p.category_id, summary: p.summary,
-    sizes: p.sizes, specs: p.specs.filter(([k, v]) => k && v), image: p.images[0], images: p.images, isSample: p.is_sample,
+    sizes: p.sizes, specs: p.specs.filter(([k, v]) => k && v), image: p.images[0], images: p.images,
   };
 
   return (
@@ -172,7 +172,6 @@ export default function ProductEdit() {
             <div className="-my-3 divide-y divide-line">
               <Switch id="pe-pub" label="Show on website" hint="Turn off to hide it without deleting." checked={p.published} onChange={set('published')} />
               <Switch id="pe-feat" label="Feature on homepage" hint={`Shows in “Featured products”. The homepage has room for ${FEATURED_SLOTS}.`} checked={p.featured} onChange={set('featured')} />
-              <Switch id="pe-sample" label="This is a sample" hint="Adds a “Sample” label. Turn off for your real products." checked={p.is_sample} onChange={set('is_sample')} />
             </div>
             {p.featured && otherFeatured >= FEATURED_SLOTS && <p role="note" className="mt-4 rounded-lg bg-mint px-3 py-2 text-sm text-brand">{FEATURED_SLOTS} other products are already featured, so this one may not show on the homepage.</p>}
           </Section>

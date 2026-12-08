@@ -311,7 +311,7 @@ function Enquiry() {
 /* ---------------- 4. Featured products ---------------- */
 
 // Shown until the owner ticks "Featured on homepage" on products in the admin panel.
-const FEATURED = ['conical-flask', 'burette', 'binocular-microscope', 'analytical-balance'];
+const FEATURED = ['beaker', 'conical-flask', 'media-bottle', 'measuring-cylinder'];
 
 function Featured() {
   const { data, loading } = useProducts();

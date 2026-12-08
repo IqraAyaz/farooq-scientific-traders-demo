@@ -10,7 +10,6 @@ const FILTERS = [
   { id: 'live', label: 'On website', test: (p) => p.published },
   { id: 'hidden', label: 'Hidden', test: (p) => !p.published },
   { id: 'featured', label: 'Featured', test: (p) => p.featured },
-  { id: 'samples', label: 'Samples', test: (p) => p.is_sample },
 ];
 
 function ProductTile({ p, categoryLabel }) {
@@ -28,7 +27,6 @@ function ProductTile({ p, categoryLabel }) {
           <div className="mt-3 flex flex-wrap gap-1.5">
             {p.published ? <StatusChip tone="good" icon={Eye}>On website</StatusChip> : <StatusChip icon={EyeOff}>Hidden</StatusChip>}
             {p.featured && <StatusChip tone="accent" icon={Star}>Featured</StatusChip>}
-            {p.is_sample && <StatusChip title="A sample product added during setup. Replace it with your real product.">Sample</StatusChip>}
           </div>
         </div>
       </Link>
